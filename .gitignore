@@ -1,0 +1,33 @@
+# --- Variáveis de ambiente / segredos ---
+.env
+.env.local
+.env.*.local
+
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+[Bb]in/
+[Oo]bj/
+appsettings.*.local.json
+
+# --- Node / frontend ---
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Docker ---
+# (volumes nomeados ficam fora do repositório)
+
+# --- Sistema operacional / editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

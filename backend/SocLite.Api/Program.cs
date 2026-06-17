@@ -1,6 +1,6 @@
 // SOC Lite — ponto de entrada da Web API.
-// Tarefa 2: domínio + EF Core + PostgreSQL (DbContext e migrations).
-// Ainda sem CRUD, endpoints de negócio, motor de regras ou seed.
+// Tarefa 3: domínio + EF Core + PostgreSQL + seed inicial (ativos, playbooks e regras).
+// Ainda sem CRUD, endpoints de negócio ou motor de regras.
 
 using Microsoft.EntityFrameworkCore;
 using SocLite.Api.Data;
@@ -35,11 +35,12 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Aplica migrations pendentes na inicialização (o Postgres já está saudável via
-// healthcheck do Docker Compose antes do backend iniciar).
+// healthcheck do Docker Compose antes do backend iniciar) e carrega o seed inicial.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+    DataSeeder.Seed(db);
 }
 
 if (app.Environment.IsDevelopment())

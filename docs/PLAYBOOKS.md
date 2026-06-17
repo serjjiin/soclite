@@ -73,3 +73,18 @@ Passos:
 6. Preservar logs.
 7. Acionar responsável por proteção de dados, se necessário.
 8. Registrar conclusão.
+
+## Critical service stopped
+
+Objetivo: investigar a parada de um serviço crítico em ativo importante e
+restabelecer a operação com segurança.
+
+Passos:
+
+1. Identificar o serviço e o ativo afetado.
+2. Verificar se a parada foi planejada (manutenção ou janela de mudança).
+3. Conferir eventos recentes no mesmo ativo.
+4. Confirmar com o responsável pelo ativo.
+5. Restabelecer o serviço conforme procedimento, se aplicável.
+6. Registrar evidências.
+7. Encerrar ou escalar o incidente.

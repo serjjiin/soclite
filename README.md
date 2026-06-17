@@ -110,6 +110,43 @@ docker exec -it soclite-postgres psql -U soclite -d soclite \
   -c 'SELECT "MigrationId" FROM "__EFMigrationsHistory";'
 ```
 
+## Como validar o seed inicial
+
+Na inicialização, o backend aplica as migrations e roda um **seed idempotente**
+(ativos de exemplo, 6 playbooks e 7 regras de detecção). Rodar o backend várias
+vezes **não** duplica os dados.
+
+```bash
+# Contagens esperadas: 5 ativos, 6 playbooks, 7 regras.
+docker exec -it soclite-postgres psql -U soclite -d soclite -c '
+  SELECT (SELECT COUNT(*) FROM "Assets")          AS assets,
+         (SELECT COUNT(*) FROM "Playbooks")       AS playbooks,
+         (SELECT COUNT(*) FROM "DetectionRules")  AS rules;'
+
+# Lista os ativos.
+docker exec -it soclite-postgres psql -U soclite -d soclite \
+  -c 'SELECT "Name", "Type", "Criticality" FROM "Assets" ORDER BY "Name";'
+
+# Lista os playbooks.
+docker exec -it soclite-postgres psql -U soclite -d soclite \
+  -c 'SELECT "Key", "Title" FROM "Playbooks" ORDER BY "Key";'
+
+# Lista as regras e o playbook recomendado vinculado (NULL = sem playbook).
+docker exec -it soclite-postgres psql -U soclite -d soclite -c '
+  SELECT r."Name", r."EventType", r."Severity", r."Threshold",
+         r."TimeWindowMinutes", p."Key" AS playbook
+  FROM "DetectionRules" r
+  LEFT JOIN "Playbooks" p ON p."Id" = r."RecommendedPlaybookId"
+  ORDER BY r."Name";'
+```
+
+Para confirmar a idempotência, reinicie o backend e rode novamente a contagem —
+os números devem permanecer 5 / 6 / 7:
+
+```bash
+docker compose restart backend
+```
+
 ## Estado atual
 
 - **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
@@ -117,7 +154,10 @@ docker exec -it soclite-postgres psql -U soclite -d soclite \
 - **Tarefa 2 — concluída**: entidades de domínio (`Asset`, `SecurityEvent`,
   `DetectionRule`, `Alert`, `Playbook` + enums), `AppDbContext`, EF Core sobre
   PostgreSQL e a migration inicial `InitialCreate`.
+- **Tarefa 3 — concluída**: seed inicial idempotente (5 ativos de exemplo,
+  6 playbooks e 7 regras de detecção) executado no startup, após as migrations.
+  As regras guardam apenas metadados/parâmetros (ADR-002); a lógica de avaliação
+  ainda não existe.
 
-Ainda **não** há seed de dados, CRUD de ativos, ingestão de eventos, motor de
-regras, dashboard de negócio nem playbooks funcionais. O plano completo está em
-`docs/IMPLEMENTATION_PLAN.md`.
+Ainda **não** há CRUD de ativos, ingestão de eventos, motor de regras, dashboard
+de negócio nem simulador. O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

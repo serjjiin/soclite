@@ -147,6 +147,38 @@ os números devem permanecer 5 / 6 / 7:
 docker compose restart backend
 ```
 
+## Como testar o CRUD de Assets (via curl)
+
+A API de ativos vive em `/api/assets`. Enums (`type`, `criticality`) trafegam como
+string. Nomes de ativo são únicos (case-insensitive).
+
+```bash
+# Listar (inclui os 5 ativos do seed).
+curl http://localhost:8080/api/assets
+
+# Criar um ativo (retorna 201 + corpo com id).
+curl -X POST http://localhost:8080/api/assets \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PC-TESTE-01","type":"Workstation","ipAddress":"192.168.10.50","hostname":"pc-teste-01","criticality":"Medium","owner":"Equipe de TI"}'
+
+# Buscar por id.
+curl http://localhost:8080/api/assets/<id>
+
+# Atualizar (200).
+curl -X PUT http://localhost:8080/api/assets/<id> \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PC-TESTE-01","type":"Workstation","ipAddress":"192.168.10.51","hostname":"pc-teste-01","criticality":"High","owner":"Equipe de Segurança"}'
+
+# Remover (204).
+curl -X DELETE http://localhost:8080/api/assets/<id>
+```
+
+Códigos de erro:
+- `400` — payload inválido (ex.: `type`/`criticality` fora do enum, `ipAddress`
+  malformado, `name` vazio); o corpo lista os campos com erro.
+- `404` — `GET`/`PUT`/`DELETE` em id inexistente.
+- `409` — `POST`/`PUT` com `name` já usado por outro ativo.
+
 ## Estado atual
 
 - **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
@@ -158,6 +190,9 @@ docker compose restart backend
   6 playbooks e 7 regras de detecção) executado no startup, após as migrations.
   As regras guardam apenas metadados/parâmetros (ADR-002); a lógica de avaliação
   ainda não existe.
+- **Tarefa 4 — concluída**: CRUD de Assets (`GET/POST/PUT/DELETE /api/assets`)
+  com validação (FluentValidation), enums fechados, unicidade de nome (409) e
+  tratamento de erros (400/404).
 
-Ainda **não** há CRUD de ativos, ingestão de eventos, motor de regras, dashboard
-de negócio nem simulador. O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.
+Ainda **não** há ingestão de eventos, motor de regras, alertas, dashboard de
+negócio nem simulador. O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

@@ -1,9 +1,12 @@
 // SOC Lite — ponto de entrada da Web API.
-// Tarefa 3: domínio + EF Core + PostgreSQL + seed inicial (ativos, playbooks e regras).
-// Ainda sem CRUD, endpoints de negócio ou motor de regras.
+// Tarefa 4: CRUD de Assets (controller + service + validação).
+// Ainda sem ingestão de eventos, motor de regras, alertas ou dashboard.
 
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using SocLite.Api.Data;
+using SocLite.Api.Services;
+using SocLite.Api.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +34,10 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// CRUD de Assets (Tarefa 4): serviço e validadores.
+builder.Services.AddScoped<IAssetService, AssetService>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateAssetRequestValidator>();
 
 var app = builder.Build();
 

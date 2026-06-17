@@ -90,6 +90,34 @@ docker compose down
 - Via frontend: abra http://localhost:5173. A página inicial chama `GET /api/health`
   e mostra se a API está **online**, além dos indicadores de configuração.
 
-> Estado atual (Tarefa 1 — scaffold): apenas estrutura inicial e healthcheck.
-> Ainda não há entidades, regras, CRUD nem migrations. O plano completo está em
-> `docs/IMPLEMENTATION_PLAN.md`.
+## Como validar as tabelas no PostgreSQL
+
+As migrations são aplicadas automaticamente na inicialização do backend
+(`db.Database.Migrate()`), após o Postgres ficar saudável. Para conferir que o
+schema foi criado:
+
+```bash
+# Lista as tabelas do banco (use as credenciais do seu .env).
+docker exec -it soclite-postgres psql -U soclite -d soclite -c "\dt"
+```
+
+Tabelas esperadas: `Assets`, `SecurityEvents`, `DetectionRules`, `Alerts`,
+`Playbooks` e o controle de migrations `__EFMigrationsHistory`.
+
+```bash
+# Confirma que a migration InitialCreate foi registrada.
+docker exec -it soclite-postgres psql -U soclite -d soclite \
+  -c 'SELECT "MigrationId" FROM "__EFMigrationsHistory";'
+```
+
+## Estado atual
+
+- **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
+  (Vue 3 + TypeScript), `docker-compose.yml` e healthcheck (`GET /api/health`).
+- **Tarefa 2 — concluída**: entidades de domínio (`Asset`, `SecurityEvent`,
+  `DetectionRule`, `Alert`, `Playbook` + enums), `AppDbContext`, EF Core sobre
+  PostgreSQL e a migration inicial `InitialCreate`.
+
+Ainda **não** há seed de dados, CRUD de ativos, ingestão de eventos, motor de
+regras, dashboard de negócio nem playbooks funcionais. O plano completo está em
+`docs/IMPLEMENTATION_PLAN.md`.

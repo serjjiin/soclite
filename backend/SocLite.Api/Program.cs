@@ -1,8 +1,17 @@
 // SOC Lite — ponto de entrada da Web API.
-// Tarefa 1 (scaffold): apenas health check, CORS e leitura de variáveis de ambiente.
-// Sem entidades de negócio, sem DbContext, sem motor de regras ainda.
+// Tarefa 2: domínio + EF Core + PostgreSQL (DbContext e migrations).
+// Ainda sem CRUD, endpoints de negócio, motor de regras ou seed.
+
+using Microsoft.EntityFrameworkCore;
+using SocLite.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Banco de dados (PostgreSQL via Npgsql). A connection string vem da variável
+// de ambiente ConnectionStrings__DefaultConnection.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 // CORS para o frontend local. Origens configuráveis por variável de ambiente
 // (SOCLITE_CORS_ORIGINS, separadas por vírgula). Padrão: dev server do Vite.
@@ -24,6 +33,14 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Aplica migrations pendentes na inicialização (o Postgres já está saudável via
+// healthcheck do Docker Compose antes do backend iniciar).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {

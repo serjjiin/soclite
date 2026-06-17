@@ -56,6 +56,7 @@ Metadados configuráveis; a lógica de avaliação fica no código (ADR-002).
 - timeWindowMinutes — int (opcional; janela das regras de contagem)
 - enabled — bool (liga/desliga a regra sem recompilar)
 - recommendedPlaybookId — UUID (FK → Playbook, opcional)
+- createdAt — timestamp (UTC)
 
 ## Alert
 

@@ -88,7 +88,7 @@ Campos principais do alerta (ver `DATA_MODEL.md`, ADR-005 e ADR-007):
   "assetId": "uuid-do-ativo",
   "username": "admin",
   "sourceIp": "192.168.0.55",
-  "dedupKey": "rule:<ruleId>|user:admin",
+  "dedupKey": "rule:<ruleId>:username:admin",
   "recommendedPlaybookId": "uuid-do-playbook",
   "createdAt": "2026-06-10T12:01:00Z",
   "closedAt": null
@@ -97,7 +97,12 @@ Campos principais do alerta (ver `DATA_MODEL.md`, ADR-005 e ADR-007):
 
 `ruleId` é o vínculo de verdade (FK → DetectionRule); `ruleName` e `title` são
 snapshots denormalizados. `assetId`, `username` e `sourceIp` são denormalizados
-para exibição. `dedupKey` suporta a supressão de duplicados.
+para exibição. `dedupKey` suporta a supressão de duplicados (ADR-007): é uma string
+com segmentos separados por `:`, composta por `rule:{ruleId}` mais a entidade
+relevante à regra. Os segmentos variam por regra — ex.: `:username:{username}`
+(Regra 1), `:user:`/`:ip:` (Regras 2 e 5), `:asset:{assetId}` (Regra 4) ou
+`:event:{eventId}` (Regras 3, 6 e 7). Ver `docs/DETECTION_RULES.md` para o conjunto
+completo.
 
 ### GET /api/alerts
 Lista alertas.

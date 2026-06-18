@@ -85,7 +85,15 @@ c0e0a86 feat: add domain model and EF Core initial migration
   de duplicados ao rodar repetidamente. A API key vem de `SOCLITE_INGESTION_API_KEY`
   (ou `--api-key-file`) e **nunca** é impressa/gravada/colocada na URL. Documentado em
   `scripts/README.md`. **Sem** alteração de backend, frontend, motor de regras,
-  migrations, seed ou modelo de dados.
+  migrations, seed ou modelo de dados. Mergeada na main via PR #10.
+- **Tarefa 10C — Roteiro/checklist da demo final**: novo documento
+  `docs/DEMO_ROTEIRO.md` com objetivo, checklist pré-demo, comandos reproduzíveis
+  (subir ambiente, healthcheck, simulador), roteiro de apresentação de 5–8 min
+  (problema → solução → demo ao vivo → arquitetura → fechamento), encerramento e
+  troubleshooting. Correção documental pontual em `docs/API_SPEC.md` (formato real de
+  `dedupKey`, de `|` para `:`). Apenas documentação — **sem** alteração de backend,
+  frontend, motor de regras, script simulador, migrations, seed ou modelo. Encerra o
+  Marco 5.
 
 ## O que já funciona
 
@@ -104,10 +112,10 @@ c0e0a86 feat: add domain model and EF Core initial migration
 - Motor de regras completo (Regras 1–7) com supressão por `dedupKey`.
 - Simulador de demo (`scripts/simulate-demo-events.sh`) que dispara e valida os
   cenários das 7 regras (PASS/FAIL), idempotente entre execuções.
+- Roteiro/checklist completo da demo em `docs/DEMO_ROTEIRO.md`.
 
 ## O que ainda não existe
 
-- Roteiro/apresentação da demo (preparação do pitch).
 - Ingestão visual de eventos (tela de envio de eventos no frontend).
 
 ## Como rodar o projeto
@@ -179,9 +187,12 @@ e os links do frontend. Pode ser rodado várias vezes (idempotente). Detalhes em
 
 ## Próxima tarefa recomendada
 
-**Preparação do roteiro/apresentação da demo**: com o catálogo de regras (1–7) e o
-simulador prontos, montar o roteiro de pitch usando `docs/DEMO_SCENARIOS.md` e o
-`scripts/simulate-demo-events.sh` (Marco 5 concluído). Nenhuma dependência técnica
-pendente para isso.
+**Marco 5 concluído** (catálogo completo de regras + demo reproduzível + roteiro). O
+MVP 0.1 está demonstrável de ponta a ponta. Próximos passos possíveis (já no roadmap,
+fora do MVP inicial — ver `docs/ROADMAP.md`):
+
+- Ensaiar a apresentação com `docs/DEMO_ROTEIRO.md`.
+- Itens de roadmap: tela de ingestão visual de eventos; gestão de regras pela UI;
+  alinhar o exemplo de `dashboard/summary` em `docs/API_SPEC.md` aos campos reais.
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

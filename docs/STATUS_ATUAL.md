@@ -64,6 +64,17 @@ c0e0a86 feat: add domain model and EF Core initial migration
   (`src/assets/main.css` com tokens; barra de navegação superior em `App.vue`;
   botões, painéis, badges, tabelas e formulários padronizados; severidade/status
   por cor). Apenas estilo — sem mudança de regras, backend, APIs ou banco.
+- **Tarefa 10A — Regras de detecção 2–7**: implementadas as classes de regra
+  restantes em `backend/SocLite.Api/Detection/` (`AdminLoginAfterHoursRule`,
+  `PrivilegedUserCreatedRule`, `CriticalServiceStoppedRule`, `RepeatedAccessDeniedRule`,
+  `MalwareDetectedRule`, `LargeDataTransferRule`), registradas no DI. A Regra 2 usa
+  `BusinessHoursPolicy` (fuso `SOCLITE_BUSINESS_TIMEZONE`, seg–sex 08:00–18:00,
+  ADR-006); a Regra 4 só dispara em ativo High/Critical. `dedupKey` por regra:
+  eventos discretos (3, 6, 7) usam o id do evento (sem supressão indevida); condições
+  contínuas (2 por dia, 4 por ativo/serviço, 5 por janela) deduplicam por entidade.
+  Supressão segue centralizada no `RuleEngine` (ADR-007). Testes xUnit cobrindo
+  disparo, não-disparo, threshold, `Enabled=false`, supressão e timezone. **Sem**
+  alteração de modelo/migration ou seed; simulador e frontend ficam para outra tarefa.
 
 ## O que já funciona
 
@@ -82,8 +93,8 @@ c0e0a86 feat: add domain model and EF Core initial migration
 
 ## O que ainda não existe
 
-- Regras 2–7 (apenas a Regra 1 tem lógica implementada).
-- Ingestão visual de eventos e script simulador em `scripts/`.
+- Script simulador em `scripts/` e cenários automatizados de demo.
+- Ingestão visual de eventos (tela de envio de eventos no frontend).
 
 ## Como rodar o projeto
 
@@ -142,12 +153,11 @@ Erros esperados: `400` (payload inválido), `404` (id inexistente), `409` (nome 
 
 ## Próxima tarefa recomendada
 
-**Tarefa 10 — Demais regras, simulador, README e preparação da demo**: implementar
-as Regras 2–7 (`docs/DETECTION_RULES.md`), criar o script simulador em `scripts/`
-(incluindo o disparo de 6 falhas de login) e validar os cenários de
-`docs/DEMO_SCENARIOS.md`.
+**Tarefa 10B — Simulador e cenários de demo**: com as Regras 1–7 implementadas,
+criar o script simulador em `scripts/` (incluindo o disparo de 6 falhas de login e
+um evento por regra) e validar os cenários de `docs/DEMO_SCENARIOS.md`.
 
-- **Branch sugerida para retomada:** `feat/task-10-rules-simulator` (criar a partir
-  da `main` atualizada).
+- **Branch sugerida para retomada:** `feat/task-10b-simulator` (criar a partir da
+  `main` atualizada, após o merge da `feat/task-10a-detection-rules`).
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

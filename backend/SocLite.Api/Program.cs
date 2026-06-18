@@ -44,10 +44,20 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateAssetRequestValidator
 // AddValidatorsFromAssemblyContaining acima, que varre todo o assembly).
 builder.Services.AddScoped<IEventService, EventService>();
 
-// Motor de regras (Tarefa 7, ADR-002): engine + uma classe por regra.
-// Por ora apenas a Regra 1 (múltiplas falhas de login) tem lógica implementada.
+// Motor de regras (Tarefa 7/10A, ADR-002): engine + uma classe por regra
+// (uma classe por EventType). As Regras 1–7 têm lógica implementada.
 builder.Services.AddScoped<IRuleEngine, RuleEngine>();
-builder.Services.AddScoped<IDetectionRule, MultipleFailedLoginsRule>();
+builder.Services.AddScoped<IDetectionRule, MultipleFailedLoginsRule>();    // Regra 1
+builder.Services.AddScoped<IDetectionRule, AdminLoginAfterHoursRule>();    // Regra 2
+builder.Services.AddScoped<IDetectionRule, PrivilegedUserCreatedRule>();   // Regra 3
+builder.Services.AddScoped<IDetectionRule, CriticalServiceStoppedRule>();  // Regra 4
+builder.Services.AddScoped<IDetectionRule, RepeatedAccessDeniedRule>();    // Regra 5
+builder.Services.AddScoped<IDetectionRule, MalwareDetectedRule>();         // Regra 6
+builder.Services.AddScoped<IDetectionRule, LargeDataTransferRule>();       // Regra 7
+
+// Política de horário comercial (Regra 2, ADR-006): fuso de negócio configurável
+// por SOCLITE_BUSINESS_TIMEZONE, resolvido uma vez no startup.
+builder.Services.AddSingleton(BusinessHoursPolicy.FromEnvironment());
 
 // Alertas, playbooks e resumo de dashboard (Tarefa 8). Os validadores são
 // carregados pelo AddValidatorsFromAssemblyContaining acima (varre o assembly).

@@ -227,9 +227,9 @@ como `jsonb` (tratado como dado **não confiável**). Códigos de erro:
 
 ## Motor de regras (via curl)
 
-A Tarefa 7 adiciona o **motor de regras inicial** (ADR-002/003): após persistir o
-evento, o `POST /api/events` avalia as regras habilitadas de forma síncrona e cria
-alertas. Por ora há **uma** regra com lógica implementada:
+O **motor de regras** (ADR-002/003): após persistir o evento, o `POST /api/events`
+avalia as regras habilitadas de forma síncrona e cria alertas. A **Regra 1** é
+detalhada abaixo; as **Regras 2–7** estão na seção *Regras 2–7* logo em seguida.
 
 > **Regra 1 — Múltiplas falhas de login**: mais de **5** eventos `LoginFailed` para
 > o **mesmo `username`** em **10 minutos** geram **um** alerta `High` (status
@@ -268,8 +268,31 @@ docker exec -it soclite-postgres psql -U soclite -d soclite -c '
   FROM "Alerts" ORDER BY "CreatedAt" DESC;'
 ```
 
-> Ainda **não há tela de alertas no frontend** (entra na Tarefa 9) nem as outras 6
-> regras (Tarefa 10).
+### Regras 2–7
+
+A Tarefa 10A implementa as demais regras (`docs/DETECTION_RULES.md`). Cada classe de
+regra observa um `eventType` (uma classe por tipo) e lê seus parâmetros do registro
+`DetectionRule` no banco (severidade, limiar, janela, playbook recomendado). Todas
+respeitam `Enabled` e criam alertas `Open` passando pela supressão centralizada no
+`RuleEngine`. Um evento dispara, no máximo, uma regra.
+
+| # | Regra | eventType | Severidade | Condição | `dedupKey` | Supressão |
+|---|-------|-----------|-----------|----------|------------|-----------|
+| 2 | Login administrativo fora do horário | `AdminLogin` | High | Fora de seg–sex 08:00–18:00 no fuso de negócio (`SOCLITE_BUSINESS_TIMEZONE`, ADR-006) | `rule:{id}:user:{u}:date:{data-local}` (fallback IP/evento) | 1 por admin por dia |
+| 3 | Criação de usuário privilegiado | `AdminUserCreated` | Critical | Sempre | `rule:{id}:event:{eventId}` | nunca (cada criação importa) |
+| 4 | Serviço crítico parado | `ServiceStopped` | High | Ativo com criticidade High/Critical | `rule:{id}:asset:{assetId}[:service:{svc}]` | enquanto a parada estiver ativa |
+| 5 | Acesso negado repetido | `AccessDenied` | Medium | > 10 em 15 min, por `username` (ou `sourceIp`) | `rule:{id}:user:{u}` ou `:ip:{ip}` | enquanto ativo |
+| 6 | Malware detectado | `MalwareDetected` | Critical | Sempre | `rule:{id}:event:{eventId}` | nunca (eventos distintos) |
+| 7 | Transferência incomum de dados | `LargeDataTransfer` | High | Sempre | `rule:{id}:event:{eventId}` | nunca (cada transferência) |
+
+Eventos discretos (3, 6, 7) usam o id do evento na `dedupKey` — cada ocorrência gera
+um alerta, sem supressão indevida. Eventos com condição contínua (2 por dia, 4 por
+ativo/serviço, 5 por janela) deduplicam por entidade enquanto o alerta estiver
+`Open`/`InAnalysis`; após `Resolved`/`FalsePositive`, uma nova condição reabre alerta.
+A Regra 5 não tem playbook dedicado no seed (`recommendedPlaybookId` nulo).
+
+> Ainda **não há simulador** em `scripts/` nem cenários automatizados de demo
+> (próxima tarefa). O disparo é validável via `curl`, como na Regra 1.
 
 ## Alertas, playbooks e dashboard (via curl)
 

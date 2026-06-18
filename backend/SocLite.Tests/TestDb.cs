@@ -66,20 +66,107 @@ internal static class TestDb
     }
 
     public static SecurityEvent AddLoginFailed(AppDbContext db, string? username, DateTime occurredAt)
+        => AddEvent(db, EventType.LoginFailed, occurredAt, username: username, sourceIp: "10.0.0.1");
+
+    /// <summary>
+    /// Semeia uma regra genérica com os parâmetros informados (espelha o seed real).
+    /// Usado pelos testes das Regras 2–7.
+    /// </summary>
+    public static DetectionRule SeedRule(
+        AppDbContext db,
+        EventType eventType,
+        Severity severity,
+        string? name = null,
+        int? threshold = null,
+        int? windowMinutes = null,
+        bool enabled = true,
+        Guid? playbookId = null)
+    {
+        var rule = new DetectionRule
+        {
+            Id = Guid.NewGuid(),
+            Name = name ?? $"Regra {eventType}",
+            Description = $"Regra de teste para {eventType}.",
+            EventType = eventType,
+            Severity = severity,
+            Threshold = threshold,
+            TimeWindowMinutes = windowMinutes,
+            Enabled = enabled,
+            RecommendedPlaybookId = playbookId,
+            CreatedAt = DateTime.UtcNow
+        };
+        db.DetectionRules.Add(rule);
+        db.SaveChanges();
+        return rule;
+    }
+
+    /// <summary>Semeia um ativo com a criticidade informada (usado pela Regra 4).</summary>
+    public static Asset AddAsset(AppDbContext db, Criticality criticality, string name = "SRV-TESTE-01")
+    {
+        var asset = new Asset
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            Type = AssetType.Server,
+            Criticality = criticality,
+            CreatedAt = DateTime.UtcNow
+        };
+        db.Assets.Add(asset);
+        db.SaveChanges();
+        return asset;
+    }
+
+    /// <summary>Cria e persiste um evento genérico.</summary>
+    public static SecurityEvent AddEvent(
+        AppDbContext db,
+        EventType eventType,
+        DateTime occurredAt,
+        string? username = null,
+        string? sourceIp = null,
+        Guid? assetId = null,
+        string? rawData = null,
+        Severity severity = Severity.Medium)
     {
         var ev = new SecurityEvent
         {
             Id = Guid.NewGuid(),
-            EventType = EventType.LoginFailed,
+            EventType = eventType,
             Username = username,
-            SourceIp = "10.0.0.1",
-            Severity = Severity.Medium,
-            Message = "Falha de login",
+            SourceIp = sourceIp,
+            AssetId = assetId,
+            RawData = rawData,
+            Severity = severity,
+            Message = $"Evento {eventType}",
             OccurredAt = occurredAt,
             CreatedAt = DateTime.UtcNow
         };
         db.SecurityEvents.Add(ev);
         db.SaveChanges();
         return ev;
+    }
+
+    /// <summary>Cria um alerta arbitrário (para testar supressão por dedupKey/status).</summary>
+    public static Alert AddAlertWithDedup(
+        AppDbContext db,
+        DetectionRule rule,
+        string dedupKey,
+        AlertStatus status)
+    {
+        var alert = new Alert
+        {
+            Id = Guid.NewGuid(),
+            RuleId = rule.Id,
+            RuleName = rule.Name,
+            Title = "Alerta de teste",
+            Description = "Alerta de teste.",
+            Severity = rule.Severity,
+            Status = status,
+            DedupKey = dedupKey,
+            RecommendedPlaybookId = rule.RecommendedPlaybookId,
+            CreatedAt = DateTime.UtcNow
+        };
+        db.Alerts.Add(alert);
+        db.SaveChanges();
+        return alert;
     }
 }

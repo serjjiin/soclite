@@ -48,7 +48,8 @@ public class RuleEngine : IRuleEngine
         foreach (var config in configs)
         {
             // Casa o registro de configuração com a classe de regra (por EventType).
-            // Regras sem lógica implementada ainda (Regras 2–7) são ignoradas.
+            // No MVP há, no máximo, uma classe de regra por EventType; registros de
+            // regra sem classe correspondente são ignorados.
             var rule = _rules.FirstOrDefault(r => r.EventType == config.EventType);
             if (rule is null)
                 continue;

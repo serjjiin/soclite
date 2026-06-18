@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import {
   ASSET_TYPES,
   CRITICALITIES,
@@ -10,6 +9,7 @@ import {
   extractApiError
 } from '../api/assets'
 import { useAssetsStore } from '../stores/assets'
+import { formatDate } from '../utils/format'
 
 const store = useAssetsStore()
 
@@ -150,279 +150,141 @@ async function confirmRemove(asset: Asset) {
   }
 }
 
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('pt-BR')
-}
-
 onMounted(() => {
   store.load()
 })
 </script>
 
 <template>
-  <main class="container">
-    <header class="page-header">
+  <div class="page">
+    <div class="page-head">
       <div>
         <h1>Ativos</h1>
-        <p class="subtitle">Cadastro e gestão dos ativos monitorados</p>
+        <p class="subtitle">Inventário dos ativos monitorados e sua criticidade</p>
       </div>
-      <RouterLink class="link" to="/">← Voltar ao início</RouterLink>
-    </header>
+    </div>
 
     <!-- Formulário de criação/edição -->
-    <section class="card">
-      <h2>{{ isEditing ? 'Editar ativo' : 'Novo ativo' }}</h2>
+    <section class="panel">
+      <div class="panel__head">
+        <span class="panel__title">{{ isEditing ? 'Editar ativo' : 'Novo ativo' }}</span>
+      </div>
+      <div class="panel__body">
+        <form class="form" @submit.prevent="submit">
+          <div class="field">
+            <label for="name">Nome *</label>
+            <input id="name" class="input" v-model="form.name" type="text" maxlength="200" />
+            <span v-if="fieldErrors.name" class="field-error">{{ fieldErrors.name }}</span>
+          </div>
 
-      <form class="form" @submit.prevent="submit">
-        <div class="field">
-          <label for="name">Nome *</label>
-          <input id="name" v-model="form.name" type="text" maxlength="200" />
-          <span v-if="fieldErrors.name" class="field-error">{{ fieldErrors.name }}</span>
-        </div>
+          <div class="field">
+            <label for="type">Tipo *</label>
+            <select id="type" class="select" v-model="form.type">
+              <option v-for="t in ASSET_TYPES" :key="t" :value="t">{{ t }}</option>
+            </select>
+            <span v-if="fieldErrors.type" class="field-error">{{ fieldErrors.type }}</span>
+          </div>
 
-        <div class="field">
-          <label for="type">Tipo *</label>
-          <select id="type" v-model="form.type">
-            <option v-for="t in ASSET_TYPES" :key="t" :value="t">{{ t }}</option>
-          </select>
-          <span v-if="fieldErrors.type" class="field-error">{{ fieldErrors.type }}</span>
-        </div>
+          <div class="field">
+            <label for="criticality">Criticidade *</label>
+            <select id="criticality" class="select" v-model="form.criticality">
+              <option v-for="c in CRITICALITIES" :key="c" :value="c">{{ c }}</option>
+            </select>
+            <span v-if="fieldErrors.criticality" class="field-error">{{ fieldErrors.criticality }}</span>
+          </div>
 
-        <div class="field">
-          <label for="criticality">Criticidade *</label>
-          <select id="criticality" v-model="form.criticality">
-            <option v-for="c in CRITICALITIES" :key="c" :value="c">{{ c }}</option>
-          </select>
-          <span v-if="fieldErrors.criticality" class="field-error">{{ fieldErrors.criticality }}</span>
-        </div>
+          <div class="field">
+            <label for="ipAddress">IP (opcional)</label>
+            <input id="ipAddress" class="input" v-model="form.ipAddress" type="text" placeholder="192.168.0.10" />
+            <span v-if="fieldErrors.ipAddress" class="field-error">{{ fieldErrors.ipAddress }}</span>
+          </div>
 
-        <div class="field">
-          <label for="ipAddress">IP (opcional)</label>
-          <input id="ipAddress" v-model="form.ipAddress" type="text" placeholder="192.168.0.10" />
-          <span v-if="fieldErrors.ipAddress" class="field-error">{{ fieldErrors.ipAddress }}</span>
-        </div>
+          <div class="field">
+            <label for="hostname">Hostname (opcional)</label>
+            <input id="hostname" class="input" v-model="form.hostname" type="text" maxlength="255" />
+          </div>
 
-        <div class="field">
-          <label for="hostname">Hostname (opcional)</label>
-          <input id="hostname" v-model="form.hostname" type="text" maxlength="255" />
-        </div>
+          <div class="field">
+            <label for="owner">Responsável (opcional)</label>
+            <input id="owner" class="input" v-model="form.owner" type="text" maxlength="200" />
+          </div>
 
-        <div class="field">
-          <label for="owner">Responsável (opcional)</label>
-          <input id="owner" v-model="form.owner" type="text" maxlength="200" />
-        </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" :disabled="submitting">
+              {{ submitting ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Criar ativo' }}
+            </button>
+            <button v-if="isEditing" type="button" class="btn" @click="resetForm">Cancelar</button>
+          </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn primary" :disabled="submitting">
-            {{ submitting ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Criar ativo' }}
-          </button>
-          <button v-if="isEditing" type="button" class="btn" @click="resetForm">Cancelar</button>
-        </div>
-
-        <p v-if="formError" class="error">{{ formError }}</p>
-        <p v-if="successMessage" class="success">{{ successMessage }}</p>
-      </form>
+          <p v-if="formError" class="note note--error form-note">{{ formError }}</p>
+          <p v-if="successMessage" class="note note--success form-note">{{ successMessage }}</p>
+        </form>
+      </div>
     </section>
 
     <!-- Lista de ativos -->
-    <section class="card">
-      <div class="list-header">
-        <h2>Ativos cadastrados</h2>
-        <button class="btn" :disabled="store.loading" @click="store.load">Recarregar</button>
+    <section class="panel">
+      <div class="panel__head">
+        <span class="panel__title">Ativos cadastrados</span>
+        <button class="btn btn--sm" :disabled="store.loading" @click="store.load">Atualizar</button>
       </div>
+      <div class="panel__body--flush">
+        <p v-if="store.loading" class="state-pad muted">Carregando ativos…</p>
+        <p v-else-if="store.error" class="note note--error state-pad">Erro: {{ store.error }}</p>
+        <p v-else-if="store.assets.length === 0" class="note note--empty state-pad">Nenhum ativo cadastrado ainda.</p>
 
-      <p v-if="store.loading">Carregando ativos…</p>
-      <p v-else-if="store.error" class="error">Erro: {{ store.error }}</p>
-      <p v-else-if="store.assets.length === 0" class="empty">Nenhum ativo cadastrado ainda.</p>
-
-      <div v-else class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Tipo</th>
-              <th>IP</th>
-              <th>Hostname</th>
-              <th>Criticidade</th>
-              <th>Responsável</th>
-              <th>Criado em</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="asset in store.assets" :key="asset.id">
-              <td>{{ asset.name }}</td>
-              <td>{{ asset.type }}</td>
-              <td>{{ asset.ipAddress ?? '—' }}</td>
-              <td>{{ asset.hostname ?? '—' }}</td>
-              <td>
-                <span :class="['pill', `crit-${asset.criticality.toLowerCase()}`]">
-                  {{ asset.criticality }}
-                </span>
-              </td>
-              <td>{{ asset.owner ?? '—' }}</td>
-              <td>{{ formatDate(asset.createdAt) }}</td>
-              <td class="actions">
-                <button class="btn small" @click="startEdit(asset)">Editar</button>
-                <button class="btn small danger" @click="confirmRemove(asset)">Remover</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>IP</th>
+                <th>Hostname</th>
+                <th>Criticidade</th>
+                <th>Responsável</th>
+                <th>Criado em</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="asset in store.assets" :key="asset.id">
+                <td>{{ asset.name }}</td>
+                <td>{{ asset.type }}</td>
+                <td class="mono">{{ asset.ipAddress ?? '—' }}</td>
+                <td class="mono">{{ asset.hostname ?? '—' }}</td>
+                <td><span class="badge" :class="`badge--sev-${asset.criticality.toLowerCase()}`">{{ asset.criticality }}</span></td>
+                <td>{{ asset.owner ?? '—' }}</td>
+                <td class="mono nowrap">{{ formatDate(asset.createdAt) }}</td>
+                <td class="actions">
+                  <button class="btn btn--sm" @click="startEdit(asset)">Editar</button>
+                  <button class="btn btn--sm btn--danger" @click="confirmRemove(asset)">Remover</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-.container {
-  max-width: 960px;
-  margin: 3rem auto;
-  font-family: system-ui, sans-serif;
-  padding: 0 1rem;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.subtitle {
-  color: #666;
-  margin-top: -0.5rem;
-}
-.link {
-  color: #1a73e8;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin-top: 1.5rem;
-}
 .form {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-}
-.field label {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-  font-size: 0.9rem;
-}
-.field input,
-.field select {
-  padding: 0.5rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font: inherit;
-}
-.field-error {
-  color: #c5221f;
-  font-size: 0.8rem;
-  margin-top: 0.25rem;
 }
 .form-actions {
   grid-column: 1 / -1;
   display: flex;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
-.btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #f5f5f5;
-  cursor: pointer;
-  font: inherit;
-}
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.btn.primary {
-  background: #1a73e8;
-  border-color: #1a73e8;
-  color: #fff;
-}
-.btn.small {
-  padding: 0.3rem 0.6rem;
-  font-size: 0.85rem;
-}
-.btn.danger {
-  color: #c5221f;
-  border-color: #f0b3b1;
-}
-.list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.table-wrapper {
-  overflow-x: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 0.5rem;
-}
-th,
-td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid #eee;
-  font-size: 0.9rem;
-}
-th {
-  color: #555;
-}
-.actions {
-  display: flex;
-  gap: 0.5rem;
-}
-.pill {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.crit-low {
-  background: #e6f4ea;
-  color: #137333;
-}
-.crit-medium {
-  background: #fef7e0;
-  color: #b06000;
-}
-.crit-high {
-  background: #fce8e6;
-  color: #c5221f;
-}
-.crit-critical {
-  background: #c5221f;
-  color: #fff;
-}
-.error {
-  color: #c5221f;
-  grid-column: 1 / -1;
-}
-.success {
-  color: #137333;
-  grid-column: 1 / -1;
-}
-.empty {
-  color: #666;
-}
-@media (max-width: 640px) {
-  .form {
-    grid-template-columns: 1fr;
-  }
+.form-note { grid-column: 1 / -1; margin: 0; }
+.state-pad { margin: 1.1rem; }
+.actions { display: flex; gap: 0.4rem; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 760px) {
+  .form { grid-template-columns: 1fr; }
 }
 </style>

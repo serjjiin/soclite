@@ -60,6 +60,10 @@ c0e0a86 feat: add domain model and EF Core initial migration
   `/alerts/:id` (Vue 3) consumindo as APIs da Tarefa 8 — cartões de resumo, lista
   com filtros, detalhe com playbook recomendado e troca de status. Store Pinia
   `stores/alerts.ts`. Fecha o fluxo vertical completo da Regra 1.
+- **Tarefa 9.1 — Polimento visual**: design system sóbrio de console SOC/SIEM
+  (`src/assets/main.css` com tokens; barra de navegação superior em `App.vue`;
+  botões, painéis, badges, tabelas e formulários padronizados; severidade/status
+  por cor). Apenas estilo — sem mudança de regras, backend, APIs ou banco.
 
 ## O que já funciona
 

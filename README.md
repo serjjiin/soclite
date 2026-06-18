@@ -431,6 +431,11 @@ migrations, seed ou docker-compose.
   lista com filtros (status/severity), detalhe com playbook recomendado e troca de
   status (com `closedAt`). Apenas frontend — sem alterações de backend, migrations,
   seed ou docker-compose.
+- **Tarefa 9.1 — concluída**: polimento visual profissional do frontend — design
+  system sóbrio de console SOC/SIEM (tokens de cor/espaçamento em
+  `src/assets/main.css`, barra superior de navegação, botões/painéis/badges/tabelas
+  padronizados, severidade e status codificados por cor). Apenas CSS/layout — sem
+  alterações de comportamento, regras, backend, APIs, migrations ou banco.
 
 Ainda **não** há ingestão visual de eventos nem simulador; as demais regras (2–7)
 e o simulador entram na Tarefa 10.

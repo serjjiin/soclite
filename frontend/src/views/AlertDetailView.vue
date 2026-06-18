@@ -66,187 +66,99 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="container">
-    <header class="page-header">
-      <RouterLink class="link" to="/alerts">← Voltar para alertas</RouterLink>
-      <RouterLink class="link" to="/dashboard">Dashboard</RouterLink>
-    </header>
+  <div class="page page--narrow">
+    <div class="crumb">
+      <RouterLink to="/alerts">← Alertas</RouterLink>
+    </div>
 
-    <p v-if="store.loading">Carregando alerta…</p>
-    <p v-else-if="store.error" class="error">Erro: {{ store.error }}</p>
+    <p v-if="store.loading" class="muted">Carregando alerta…</p>
+    <p v-else-if="store.error" class="note note--error">Erro: {{ store.error }}</p>
 
     <template v-else-if="store.selected">
-      <h1>{{ store.selected.title }}</h1>
-      <div class="badges">
-        <span :class="['pill', `sev-${store.selected.severity.toLowerCase()}`]">{{ store.selected.severity }}</span>
-        <span :class="['pill', `st-${store.selected.status.toLowerCase()}`]">{{ STATUS_LABELS[store.selected.status] }}</span>
+      <div class="page-head">
+        <div>
+          <h1>{{ store.selected.title }}</h1>
+          <div class="badges">
+            <span class="badge" :class="`badge--sev-${store.selected.severity.toLowerCase()}`">{{ store.selected.severity }}</span>
+            <span class="badge" :class="`badge--st-${store.selected.status.toLowerCase()}`">{{ STATUS_LABELS[store.selected.status] }}</span>
+          </div>
+        </div>
       </div>
 
-      <section class="card">
-        <h2>Detalhes</h2>
-        <p class="description">{{ store.selected.description }}</p>
-        <dl class="fields">
-          <div><dt>Regra</dt><dd>{{ store.selected.ruleName }}</dd></div>
-          <div><dt>Ativo</dt><dd>{{ store.selected.assetName ?? '—' }}</dd></div>
-          <div><dt>Usuário</dt><dd>{{ store.selected.username ?? '—' }}</dd></div>
-          <div><dt>IP de origem</dt><dd>{{ store.selected.sourceIp ?? '—' }}</dd></div>
-          <div><dt>Criado em</dt><dd>{{ formatDate(store.selected.createdAt) }}</dd></div>
-          <div><dt>Encerrado em</dt><dd>{{ formatDate(store.selected.closedAt) }}</dd></div>
-          <div class="wide"><dt>DedupKey</dt><dd><code>{{ store.selected.dedupKey }}</code></dd></div>
-        </dl>
+      <!-- Detalhes -->
+      <section class="panel">
+        <div class="panel__head"><span class="panel__title">Detalhes do alerta</span></div>
+        <div class="panel__body">
+          <p class="description">{{ store.selected.description }}</p>
+          <dl class="kv">
+            <div><dt>Regra</dt><dd>{{ store.selected.ruleName }}</dd></div>
+            <div><dt>Ativo</dt><dd>{{ store.selected.assetName ?? '—' }}</dd></div>
+            <div><dt>Usuário</dt><dd>{{ store.selected.username ?? '—' }}</dd></div>
+            <div><dt>IP de origem</dt><dd class="mono">{{ store.selected.sourceIp ?? '—' }}</dd></div>
+            <div><dt>Criado em</dt><dd class="mono">{{ formatDate(store.selected.createdAt) }}</dd></div>
+            <div><dt>Encerrado em</dt><dd class="mono">{{ formatDate(store.selected.closedAt) }}</dd></div>
+            <div class="wide"><dt>DedupKey</dt><dd class="mono">{{ store.selected.dedupKey }}</dd></div>
+          </dl>
+        </div>
       </section>
 
       <!-- Troca de status -->
-      <section class="card">
-        <h2>Atualizar status</h2>
-        <div class="status-row">
-          <select v-model="selectedStatus">
-            <option v-for="st in ALERT_STATUSES" :key="st" :value="st">{{ STATUS_LABELS[st] }}</option>
-          </select>
-          <button class="btn primary" :disabled="saving" @click="saveStatus">
-            {{ saving ? 'Salvando…' : 'Salvar status' }}
-          </button>
+      <section class="panel">
+        <div class="panel__head"><span class="panel__title">Resposta / status</span></div>
+        <div class="panel__body">
+          <div class="status-row">
+            <select class="select" v-model="selectedStatus">
+              <option v-for="st in ALERT_STATUSES" :key="st" :value="st">{{ STATUS_LABELS[st] }}</option>
+            </select>
+            <button class="btn btn--primary" :disabled="saving" @click="saveStatus">
+              {{ saving ? 'Salvando…' : 'Salvar status' }}
+            </button>
+          </div>
+          <p v-if="successMessage" class="note note--success mt">{{ successMessage }}</p>
+          <p v-if="saveError" class="note note--error mt">{{ saveError }}</p>
+          <p class="hint">
+            Resolver ou marcar como falso positivo registra a data de encerramento;
+            reabrir (Aberto / Em análise / Contido) limpa essa data.
+          </p>
         </div>
-        <p v-if="successMessage" class="success">{{ successMessage }}</p>
-        <p v-if="saveError" class="error">{{ saveError }}</p>
-        <p class="hint">
-          Resolver ou marcar como falso positivo preenche a data de encerramento;
-          reabrir (Aberto/Em análise/Contido) limpa essa data.
-        </p>
       </section>
 
       <!-- Playbook recomendado -->
-      <section class="card">
-        <h2>Playbook recomendado</h2>
-        <p v-if="!store.selected.recommendedPlaybookId" class="empty">
-          Nenhum playbook recomendado para este alerta.
-        </p>
-        <template v-else>
-          <p class="playbook-title">
-            {{ store.selected.recommendedPlaybookTitle ?? store.selected.recommendedPlaybookKey }}
+      <section class="panel">
+        <div class="panel__head"><span class="panel__title">Playbook recomendado</span></div>
+        <div class="panel__body">
+          <p v-if="!store.selected.recommendedPlaybookId" class="note note--empty">
+            Nenhum playbook recomendado para este alerta.
           </p>
-          <p v-if="playbook?.description" class="muted">{{ playbook.description }}</p>
-          <ol v-if="playbook?.steps?.length" class="steps">
-            <li v-for="(step, i) in playbook.steps" :key="i">{{ step }}</li>
-          </ol>
-          <p v-else-if="playbookError" class="error">Não foi possível carregar os passos: {{ playbookError }}</p>
-          <p v-else class="muted">Carregando passos…</p>
-        </template>
+          <template v-else>
+            <p class="playbook-title">
+              {{ store.selected.recommendedPlaybookTitle ?? store.selected.recommendedPlaybookKey }}
+            </p>
+            <p v-if="playbook?.description" class="muted">{{ playbook.description }}</p>
+            <ol v-if="playbook?.steps?.length" class="steps">
+              <li v-for="(step, i) in playbook.steps" :key="i">{{ step }}</li>
+            </ol>
+            <p v-else-if="playbookError" class="note note--error">Não foi possível carregar os passos: {{ playbookError }}</p>
+            <p v-else class="muted">Carregando passos…</p>
+          </template>
+        </div>
       </section>
     </template>
 
-    <p v-else class="empty">Alerta não encontrado.</p>
-  </main>
+    <p v-else class="note note--empty">Alerta não encontrado.</p>
+  </div>
 </template>
 
 <style scoped>
-.container {
-  max-width: 760px;
-  margin: 3rem auto;
-  font-family: system-ui, sans-serif;
-  padding: 0 1rem;
-}
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.link {
-  color: #1a73e8;
-  text-decoration: none;
-  font-weight: 600;
-}
-.badges {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin-top: 1.5rem;
-}
-.description {
-  margin-top: 0;
-}
-.fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1.5rem;
-  margin: 0;
-}
-.fields .wide {
-  grid-column: 1 / -1;
-}
-.fields dt {
-  font-weight: 600;
-  font-size: 0.8rem;
-  color: #666;
-}
-.fields dd {
-  margin: 0;
-}
-.fields code {
-  font-size: 0.8rem;
-  word-break: break-all;
-}
-.status-row {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-}
-select {
-  padding: 0.5rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font: inherit;
-}
-.btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #f5f5f5;
-  cursor: pointer;
-  font: inherit;
-}
-.btn.primary {
-  background: #1a73e8;
-  border-color: #1a73e8;
-  color: #fff;
-}
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.hint {
-  color: #666;
-  font-size: 0.85rem;
-}
-.playbook-title {
-  font-weight: 600;
-  margin: 0;
-}
-.steps {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-  line-height: 1.6;
-}
-.muted { color: #666; }
-.pill {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.sev-low { background: #e6f4ea; color: #137333; }
-.sev-medium { background: #fef7e0; color: #b06000; }
-.sev-high { background: #fce8e6; color: #c5221f; }
-.sev-critical { background: #c5221f; color: #fff; }
-.st-open { background: #fce8e6; color: #c5221f; }
-.st-inanalysis { background: #fff7e0; color: #b06000; }
-.st-contained { background: #e8f0fe; color: #1a56c4; }
-.st-resolved { background: #e6f4ea; color: #137333; }
-.st-falsepositive { background: #eee; color: #555; }
-.error { color: #c5221f; }
-.success { color: #137333; }
-.empty { color: #666; }
+.page--narrow { max-width: 820px; }
+.crumb { margin-bottom: 0.75rem; }
+.badges { display: flex; gap: 0.45rem; margin-top: 0.5rem; }
+.description { margin: 0 0 1.1rem; }
+.status-row { display: flex; gap: 0.6rem; align-items: center; }
+.status-row .select { min-width: 180px; }
+.mt { margin-top: 0.75rem; }
+.hint { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0; margin-top: 0.85rem; }
+.playbook-title { font-weight: 650; margin: 0 0 0.25rem; }
+.steps { margin: 0.6rem 0 0; padding-left: 1.25rem; line-height: 1.7; }
+.steps li { padding-left: 0.2rem; }
 </style>

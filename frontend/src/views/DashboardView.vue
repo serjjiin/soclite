@@ -13,233 +13,137 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="container">
-    <header class="page-header">
+  <div class="page">
+    <div class="page-head">
       <div>
         <h1>Dashboard</h1>
-        <p class="subtitle">Resumo de eventos e alertas</p>
+        <p class="subtitle">Resumo operacional de eventos e alertas</p>
       </div>
-      <nav class="links">
-        <RouterLink class="link" to="/">Início</RouterLink>
-        <RouterLink class="link" to="/alerts">Ver alertas →</RouterLink>
-      </nav>
-    </header>
-
-    <div class="toolbar">
-      <button class="btn" :disabled="store.loading" @click="store.loadSummary">Atualizar</button>
-      <span v-if="store.loading" class="muted">Carregando…</span>
+      <div class="toolbar">
+        <span v-if="store.loading" class="muted">Carregando…</span>
+        <button class="btn btn--sm" :disabled="store.loading" @click="store.loadSummary">Atualizar</button>
+      </div>
     </div>
 
-    <p v-if="store.error" class="error">Erro: {{ store.error }}</p>
+    <p v-if="store.error" class="note note--error">Erro: {{ store.error }}</p>
 
     <template v-if="store.summary">
-      <!-- Contadores principais -->
-      <section class="cards">
-        <div class="metric"><span class="metric-value">{{ store.summary.totalEvents }}</span><span class="metric-label">Eventos</span></div>
-        <div class="metric"><span class="metric-value">{{ store.summary.totalAlerts }}</span><span class="metric-label">Alertas</span></div>
-        <div class="metric"><span class="metric-value">{{ store.summary.openAlerts }}</span><span class="metric-label">Abertos</span></div>
-        <div class="metric"><span class="metric-value">{{ store.summary.inAnalysisAlerts }}</span><span class="metric-label">Em análise</span></div>
-        <div class="metric danger"><span class="metric-value">{{ store.summary.criticalAlerts }}</span><span class="metric-label">Críticos</span></div>
-        <div class="metric warn"><span class="metric-value">{{ store.summary.highAlerts }}</span><span class="metric-label">Altos</span></div>
-        <div class="metric"><span class="metric-value">{{ store.summary.eventsLast24h }}</span><span class="metric-label">Eventos 24h</span></div>
-        <div class="metric"><span class="metric-value">{{ store.summary.alertsLast24h }}</span><span class="metric-label">Alertas 24h</span></div>
+      <!-- Indicadores principais -->
+      <section class="metric-grid">
+        <div class="metric metric--accent">
+          <div class="metric__value">{{ store.summary.totalEvents }}</div>
+          <div class="metric__label">Eventos</div>
+        </div>
+        <div class="metric metric--accent">
+          <div class="metric__value">{{ store.summary.totalAlerts }}</div>
+          <div class="metric__label">Alertas</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value">{{ store.summary.openAlerts }}</div>
+          <div class="metric__label">Abertos</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value">{{ store.summary.inAnalysisAlerts }}</div>
+          <div class="metric__label">Em análise</div>
+        </div>
+        <div class="metric metric--critical">
+          <div class="metric__value">{{ store.summary.criticalAlerts }}</div>
+          <div class="metric__label">Críticos</div>
+        </div>
+        <div class="metric metric--high">
+          <div class="metric__value">{{ store.summary.highAlerts }}</div>
+          <div class="metric__label">Altos</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value">{{ store.summary.eventsLast24h }}</div>
+          <div class="metric__label">Eventos 24h</div>
+        </div>
+        <div class="metric">
+          <div class="metric__value">{{ store.summary.alertsLast24h }}</div>
+          <div class="metric__label">Alertas 24h</div>
+        </div>
       </section>
 
-      <div class="two-col">
-        <!-- Alertas por severidade -->
-        <section class="card">
-          <h2>Por severidade</h2>
-          <ul class="breakdown">
-            <li v-for="sev in ALERT_SEVERITIES" :key="sev">
-              <span :class="['pill', `sev-${sev.toLowerCase()}`]">{{ sev }}</span>
-              <span class="count">{{ store.summary.alertsBySeverity[sev] ?? 0 }}</span>
-            </li>
-          </ul>
+      <div class="grid-2">
+        <!-- Por severidade -->
+        <section class="panel">
+          <div class="panel__head"><span class="panel__title">Alertas por severidade</span></div>
+          <div class="panel__body--flush">
+            <ul class="breakdown">
+              <li v-for="sev in ALERT_SEVERITIES" :key="sev">
+                <span class="bk-label"><span class="dot" :class="`dot--${sev.toLowerCase()}`"></span>{{ sev }}</span>
+                <span class="bk-count">{{ store.summary.alertsBySeverity[sev] ?? 0 }}</span>
+              </li>
+            </ul>
+          </div>
         </section>
 
-        <!-- Alertas por status -->
-        <section class="card">
-          <h2>Por status</h2>
-          <ul class="breakdown">
-            <li v-for="st in ALERT_STATUSES" :key="st">
-              <span :class="['pill', `st-${st.toLowerCase()}`]">{{ STATUS_LABELS[st] }}</span>
-              <span class="count">{{ store.summary.alertsByStatus[st] ?? 0 }}</span>
-            </li>
-          </ul>
+        <!-- Por status -->
+        <section class="panel">
+          <div class="panel__head"><span class="panel__title">Alertas por status</span></div>
+          <div class="panel__body--flush">
+            <ul class="breakdown">
+              <li v-for="st in ALERT_STATUSES" :key="st">
+                <span class="bk-label"><span class="badge" :class="`badge--st-${st.toLowerCase()}`">{{ STATUS_LABELS[st] }}</span></span>
+                <span class="bk-count">{{ store.summary.alertsByStatus[st] ?? 0 }}</span>
+              </li>
+            </ul>
+          </div>
         </section>
       </div>
 
       <!-- Últimos alertas -->
-      <section class="card">
-        <h2>Últimos alertas</h2>
-        <p v-if="store.summary.latestAlerts.length === 0" class="empty">
-          Nenhum alerta ainda. Dispare a Regra 1 enviando 6 eventos LoginFailed para o mesmo usuário.
-        </p>
-        <ul v-else class="latest">
-          <li v-for="a in store.summary.latestAlerts" :key="a.id">
-            <RouterLink class="latest-link" :to="`/alerts/${a.id}`">
-              <span :class="['pill', `sev-${a.severity.toLowerCase()}`]">{{ a.severity }}</span>
-              <span class="latest-title">{{ a.title }}</span>
-            </RouterLink>
-            <span class="latest-meta">
-              <span :class="['pill', `st-${a.status.toLowerCase()}`]">{{ STATUS_LABELS[a.status] }}</span>
-              {{ formatDate(a.createdAt) }}
-            </span>
-          </li>
-        </ul>
+      <section class="panel">
+        <div class="panel__head">
+          <span class="panel__title">Últimos alertas</span>
+          <RouterLink class="btn btn--sm btn--ghost" to="/alerts">Ver todos →</RouterLink>
+        </div>
+        <div class="panel__body--flush">
+          <p v-if="store.summary.latestAlerts.length === 0" class="note note--empty empty-pad">
+            Nenhum alerta ainda. Dispare a Regra 1 enviando 6 eventos LoginFailed para o mesmo usuário.
+          </p>
+          <div v-else class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Severidade</th><th>Título</th><th>Status</th><th>Criado em</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="a in store.summary.latestAlerts" :key="a.id">
+                  <td><span class="badge" :class="`badge--sev-${a.severity.toLowerCase()}`">{{ a.severity }}</span></td>
+                  <td>{{ a.title }}</td>
+                  <td><span class="badge" :class="`badge--st-${a.status.toLowerCase()}`">{{ STATUS_LABELS[a.status] }}</span></td>
+                  <td class="mono nowrap">{{ formatDate(a.createdAt) }}</td>
+                  <td><RouterLink :to="`/alerts/${a.id}`">Detalhe →</RouterLink></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
     </template>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-.container {
-  max-width: 960px;
-  margin: 3rem auto;
-  font-family: system-ui, sans-serif;
-  padding: 0 1rem;
-}
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.subtitle {
-  color: #666;
-  margin-top: -0.5rem;
-}
-.links {
-  display: flex;
-  gap: 1rem;
-  white-space: nowrap;
-}
-.link {
-  color: #1a73e8;
-  text-decoration: none;
-  font-weight: 600;
-}
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-.muted {
-  color: #666;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 0.75rem;
-}
-.metric {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.metric-value {
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-.metric-label {
-  color: #666;
-  font-size: 0.85rem;
-}
-.metric.danger .metric-value {
-  color: #c5221f;
-}
-.metric.warn .metric-value {
-  color: #b06000;
-}
-.two-col {
+.grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.25rem;
 }
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin-top: 1rem;
-}
-.breakdown {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
+.breakdown { list-style: none; margin: 0; padding: 0; }
 .breakdown li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid #eee;
+  padding: 0.55rem 1.1rem;
+  border-bottom: 1px solid var(--border);
 }
-.count {
-  font-weight: 700;
-}
-.latest {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.latest li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #eee;
-}
-.latest-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: #1a73e8;
-}
-.latest-title {
-  color: #222;
-}
-.latest-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #666;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-.pill {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.sev-low { background: #e6f4ea; color: #137333; }
-.sev-medium { background: #fef7e0; color: #b06000; }
-.sev-high { background: #fce8e6; color: #c5221f; }
-.sev-critical { background: #c5221f; color: #fff; }
-.st-open { background: #fce8e6; color: #c5221f; }
-.st-inanalysis { background: #fff7e0; color: #b06000; }
-.st-contained { background: #e8f0fe; color: #1a56c4; }
-.st-resolved { background: #e6f4ea; color: #137333; }
-.st-falsepositive { background: #eee; color: #555; }
-.btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #f5f5f5;
-  cursor: pointer;
-  font: inherit;
-}
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.error { color: #c5221f; }
-.empty { color: #666; }
-@media (max-width: 640px) {
-  .two-col { grid-template-columns: 1fr; }
+.breakdown li:last-child { border-bottom: none; }
+.bk-label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.bk-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.empty-pad { margin: 1.1rem; }
+@media (max-width: 760px) {
+  .grid-2 { grid-template-columns: 1fr; }
 }
 </style>

@@ -5,12 +5,28 @@
 > Documento de ponto de parada para retomada do projeto. Resume o que está pronto,
 > o que falta e como subir/testar o ambiente rapidamente.
 
+## 🏁 MVP 0.1 — ENCERRADO
+
+O **MVP 0.1 do SOC Lite está concluído** (Marcos 1–5). Todo o fluxo funcional do
+mini-SIEM está implementado, testado e demonstrável de ponta a ponta:
+
+> **ativo → evento (API) → motor de regras → alerta priorizado → deduplicação →
+> dashboard → gestão de status → playbook recomendado.**
+
+- As 7 regras de detecção do MVP estão implementadas (Regras 1–7).
+- Simulador de demonstração reproduz e valida os 7 cenários (7/7 PASS).
+- Roteiro/checklist de apresentação em `docs/DEMO_ROTEIRO.md`.
+- Testes unitários do backend passando (44/44, xUnit + EF Core InMemory).
+
+Próximas evoluções são itens de **roadmap (pós-MVP)** — ver a seção *Roadmap (pós-MVP
+0.1)* ao final e `docs/ROADMAP.md`.
+
 ## Git
 
 - **Branch atual:** `main`
 - **Estado:** árvore limpa, sincronizada com `origin/main` (0 à frente / 0 atrás).
-- **Último commit/merge relevante:** `a71bc7d` — *Merge pull request #2 from
-  serjjiin/feat/task-4-assets-crud* (traz o commit `550a064 feat: add assets CRUD API`).
+- **Último commit/merge relevante:** `754e8ae` — *Merge pull request #11 from
+  serjjiin/feat/task-10c-demo-script* (traz `12cf4f4 docs: add final demo guide`).
 - **Repositório:** https://github.com/serjjiin/soclite (privado).
 
 ### PRs mergeados
@@ -19,16 +35,28 @@
 |----|--------|--------|
 | [#1](https://github.com/serjjiin/soclite/pull/1) | feat: add initial seed data | Tarefa 3 |
 | [#2](https://github.com/serjjiin/soclite/pull/2) | feat: add assets CRUD API | Tarefa 4 |
+| [#3](https://github.com/serjjiin/soclite/pull/3) | feat: add assets frontend UI | Tarefa 5 |
+| [#4](https://github.com/serjjiin/soclite/pull/4) | feat: add events ingestion API | Tarefa 6 |
+| [#5](https://github.com/serjjiin/soclite/pull/5) | feat: add initial rule engine | Tarefa 7 |
+| [#6](https://github.com/serjjiin/soclite/pull/6) | feat: add alerts and dashboard APIs | Tarefa 8 |
+| [#7](https://github.com/serjjiin/soclite/pull/7) | feat: add alerts dashboard UI | Tarefa 9 |
+| [#8](https://github.com/serjjiin/soclite/pull/8) | style: polish security dashboard UI | Tarefa 9.1 |
+| [#9](https://github.com/serjjiin/soclite/pull/9) | feat: add remaining detection rules | Tarefa 10A |
+| [#10](https://github.com/serjjiin/soclite/pull/10) | feat: add demo event simulator | Tarefa 10B |
+| [#11](https://github.com/serjjiin/soclite/pull/11) | docs: add final demo guide | Tarefa 10C |
 
 ### Histórico recente
 
 ```
-a71bc7d Merge pull request #2 from serjjiin/feat/task-4-assets-crud
-550a064 feat: add assets CRUD API
-a8de950 Merge pull request #1 from serjjiin/feat/task-3-seed
-051fb49 feat: add initial seed data
-c0e0a86 feat: add domain model and EF Core initial migration
-8904e4c chore: scaffold inicial do SOC Lite (Tarefa 1)
+754e8ae Merge pull request #11 from serjjiin/feat/task-10c-demo-script
+12cf4f4 docs: add final demo guide
+5883a83 Merge pull request #10 from serjjiin/feat/task-10b-simulator
+e558f0f feat: add demo event simulator
+11c8b18 Merge pull request #9 from serjjiin/feat/task-10a-detection-rules
+fc13ef0 feat: add remaining detection rules
+770fe1a Merge pull request #8 from serjjiin/feat/task-9-1-security-ui-polish
+d8afcc4 Merge pull request #7 from serjjiin/feat/task-9-alerts-dashboard-ui
+2dd422c Merge pull request #6 from serjjiin/feat/task-8-alerts-api
 ```
 
 ## Tarefas concluídas
@@ -185,14 +213,20 @@ Dispara e valida os cenários das 7 regras (PASS/FAIL), imprime o resumo do dash
 e os links do frontend. Pode ser rodado várias vezes (idempotente). Detalhes em
 `scripts/README.md`.
 
-## Próxima tarefa recomendada
+## Roadmap (pós-MVP 0.1)
 
-**Marco 5 concluído** (catálogo completo de regras + demo reproduzível + roteiro). O
-MVP 0.1 está demonstrável de ponta a ponta. Próximos passos possíveis (já no roadmap,
-fora do MVP inicial — ver `docs/ROADMAP.md`):
+O MVP 0.1 está **encerrado**; não há tarefa pendente dentro do escopo do MVP. As
+evoluções abaixo já estão fora do escopo inicial (ver `docs/ROADMAP.md` e a seção
+*Fora do escopo inicial* de `CLAUDE.md`) e podem ser priorizadas conforme a demanda:
 
-- Ensaiar a apresentação com `docs/DEMO_ROTEIRO.md`.
-- Itens de roadmap: tela de ingestão visual de eventos; gestão de regras pela UI;
-  alinhar o exemplo de `dashboard/summary` em `docs/API_SPEC.md` aos campos reais.
+- Tela de **ingestão visual de eventos** no frontend.
+- **Gestão de regras pela UI** (habilitar/ajustar limiares sem deploy).
+- Alinhar o exemplo de `GET /api/dashboard/summary` em `docs/API_SPEC.md` com todos
+  os campos reais retornados (`totalAlerts`, `alertsByStatus`, `latestAlerts`, etc.).
+- Itens de roadmap mais amplos (autenticação de usuário, notificações, coleta real
+  de logs, etc.) — todos previstos como **fora do MVP inicial**.
+
+Antes de qualquer evolução, ensaiar a apresentação com
+[`docs/DEMO_ROTEIRO.md`](DEMO_ROTEIRO.md).
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

@@ -179,6 +179,51 @@ Códigos de erro:
 - `404` — `GET`/`PUT`/`DELETE` em id inexistente.
 - `409` — `POST`/`PUT` com `name` já usado por outro ativo.
 
+## Ingestão de eventos (via curl)
+
+A Tarefa 6 adiciona a ingestão e a listagem de eventos em `/api/events`. A
+**ingestão (`POST`) é protegida por API key**: envie o header `X-Api-Key` com o
+valor de `SOCLITE_INGESTION_API_KEY` (definido no seu `.env`). A **leitura (`GET`)
+fica aberta** no MVP (autenticação de usuário está fora do escopo — ver ADR-004).
+
+> O motor de regras só entra na **Tarefa 7**; por isso o `POST` sempre responde
+> `"alertsCreated": 0` (nenhum alerta é gerado ainda).
+
+```bash
+# Listar eventos (mais recentes primeiro). limit opcional: padrão 50, máximo 200.
+curl http://localhost:8080/api/events
+curl "http://localhost:8080/api/events?limit=20"
+
+# Detalhar um evento por id.
+curl http://localhost:8080/api/events/<id>
+
+# Enviar um evento (use um assetId existente de /api/assets e a sua API key).
+curl -X POST http://localhost:8080/api/events \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: $SOCLITE_INGESTION_API_KEY" \
+  -d '{
+    "assetId": "<id-de-um-asset-existente>",
+    "eventType": "LoginFailed",
+    "username": "admin",
+    "sourceIp": "192.168.10.99",
+    "severity": "Medium",
+    "message": "Falha de login para usuário admin",
+    "rawData": { "origin": "manual-curl", "attempt": 1 },
+    "occurredAt": "2026-06-18T12:00:00Z"
+  }'
+# Resposta: {"eventId":"<uuid>","alertsCreated":0}
+```
+
+`assetId` é opcional; se informado, deve existir. `rawData` é opcional e guardado
+como `jsonb` (tratado como dado **não confiável**). Códigos de erro:
+
+- `401` — `POST` sem `X-Api-Key` ou com chave inválida (a chave esperada nunca é
+  exposta na resposta nem em logs).
+- `400` — payload inválido: `eventType`/`severity` fora do enum, `sourceIp`
+  malformado, `message` vazio, `occurredAt` ausente ou muito no futuro (tolerância
+  de 5 min), ou `assetId` inexistente.
+- `404` — `GET /api/events/{id}` com id inexistente.
+
 ## Tela de Assets (frontend)
 
 A Tarefa 5 adiciona **apenas o frontend** do CRUD de Assets (Vue 3 + TypeScript),
@@ -230,6 +275,12 @@ ou seed.
   criação, edição e remoção (com confirmação), validação básica no cliente e
   tratamento das mensagens de erro da API (400/409). Apenas frontend — sem
   alterações de backend, migrations ou seed.
+- **Tarefa 6 — concluída**: ingestão e listagem de eventos
+  (`POST/GET /api/events`, `GET /api/events/{id}`) com `POST` protegido por
+  `X-Api-Key` (ADR-004), validação (FluentValidation), `rawData` em `jsonb` e
+  ordenação por mais recentes com limite (padrão 50, máx. 200). Sem motor de
+  regras ainda — `alertsCreated` é sempre `0`. Sem alterações de migrations,
+  seed ou modelo de dados.
 
-Ainda **não** há ingestão de eventos, motor de regras, alertas, dashboard de
-negócio nem simulador. O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.
+Ainda **não** há motor de regras, alertas, dashboard de negócio nem simulador.
+O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

@@ -1,6 +1,6 @@
 // SOC Lite — ponto de entrada da Web API.
-// Tarefa 4: CRUD de Assets (controller + service + validação).
-// Ainda sem ingestão de eventos, motor de regras, alertas ou dashboard.
+// Tarefa 4: CRUD de Assets. Tarefa 6: ingestão de eventos (POST/GET /api/events,
+// POST protegido por X-Api-Key). Ainda sem motor de regras, alertas ou dashboard.
 
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +38,10 @@ builder.Services.AddSwaggerGen();
 // CRUD de Assets (Tarefa 4): serviço e validadores.
 builder.Services.AddScoped<IAssetService, AssetService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateAssetRequestValidator>();
+
+// Ingestão de eventos (Tarefa 6): serviço (os validadores são carregados pelo
+// AddValidatorsFromAssemblyContaining acima, que varre todo o assembly).
+builder.Services.AddScoped<IEventService, EventService>();
 
 var app = builder.Build();
 

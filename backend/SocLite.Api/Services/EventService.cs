@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SocLite.Api.Data;
+using SocLite.Api.Detection;
 using SocLite.Api.Domain;
 using SocLite.Api.Dtos;
 
@@ -13,7 +14,7 @@ public enum EventWriteStatus
     AssetNotFound
 }
 
-public record EventWriteResult(EventWriteStatus Status, SecurityEvent? Event);
+public record EventWriteResult(EventWriteStatus Status, SecurityEvent? Event, int AlertsCreated = 0);
 
 public interface IEventService
 {
@@ -24,7 +25,8 @@ public interface IEventService
 
 /// <summary>
 /// Ingestão e listagem de eventos de segurança (Tarefa 6). O controller é fino e
-/// delega aqui. Ainda não há motor de regras — a criação não gera alertas.
+/// delega aqui. Após persistir o evento, o motor de regras é avaliado de forma
+/// síncrona (Tarefa 7, ADR-003) e pode gerar alertas.
 /// </summary>
 public class EventService : IEventService
 {
@@ -32,8 +34,13 @@ public class EventService : IEventService
     public const int MaxLimit = 200;
 
     private readonly AppDbContext _db;
+    private readonly IRuleEngine _ruleEngine;
 
-    public EventService(AppDbContext db) => _db = db;
+    public EventService(AppDbContext db, IRuleEngine ruleEngine)
+    {
+        _db = db;
+        _ruleEngine = ruleEngine;
+    }
 
     public async Task<IReadOnlyList<SecurityEventResponse>> GetRecentAsync(int limit)
     {
@@ -85,7 +92,10 @@ public class EventService : IEventService
         _db.SecurityEvents.Add(ev);
         await _db.SaveChangesAsync();
 
-        return new EventWriteResult(EventWriteStatus.Success, ev);
+        // Avaliação síncrona das regras após persistir o evento (ADR-003).
+        var alertsCreated = await _ruleEngine.EvaluateAsync(ev);
+
+        return new EventWriteResult(EventWriteStatus.Success, ev, alertsCreated);
     }
 
     private static string? Normalize(string? value)

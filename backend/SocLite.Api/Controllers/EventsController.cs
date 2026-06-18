@@ -56,8 +56,9 @@ public class EventsController : ControllerBase
             return ValidationProblem(AssetNotFoundModelState(request.AssetId));
 
         var ev = result.Event!;
-        // alertsCreated é sempre 0 nesta tarefa: o motor de regras entra na Tarefa 7.
-        var response = new CreateSecurityEventResponse(ev.Id, AlertsCreated: 0);
+        // O motor de regras (Tarefa 7) é avaliado no EventService; alertsCreated
+        // reflete quantos alertas a ingestão deste evento gerou (0 ou mais).
+        var response = new CreateSecurityEventResponse(ev.Id, result.AlertsCreated);
         return CreatedAtAction(nameof(GetById), new { id = ev.Id }, response);
     }
 

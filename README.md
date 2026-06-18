@@ -291,8 +291,8 @@ ativo/serviço, 5 por janela) deduplicam por entidade enquanto o alerta estiver
 `Open`/`InAnalysis`; após `Resolved`/`FalsePositive`, uma nova condição reabre alerta.
 A Regra 5 não tem playbook dedicado no seed (`recommendedPlaybookId` nulo).
 
-> Ainda **não há simulador** em `scripts/` nem cenários automatizados de demo
-> (próxima tarefa). O disparo é validável via `curl`, como na Regra 1.
+O disparo de todas as regras é reproduzível com o **simulador de demonstração**
+(ver a seção *Simulador de eventos de demonstração* abaixo).
 
 ## Alertas, playbooks e dashboard (via curl)
 
@@ -412,8 +412,42 @@ migrations, seed ou docker-compose.
   docker compose exec frontend npm run build
   ```
 
-> Ainda **não** há ingestão visual de eventos nem simulador (as demais regras e o
-> simulador entram na Tarefa 10).
+> Ainda **não** há ingestão visual de eventos no frontend (envio de eventos é feito
+> pela API / pelo simulador de demonstração).
+
+## Simulador de eventos de demonstração
+
+A Tarefa 10B adiciona o script **`scripts/simulate-demo-events.sh`**, que envia
+eventos para `POST /api/events` (com `X-Api-Key`) reproduzindo os cenários de
+`docs/DEMO_SCENARIOS.md` para as 7 regras e **valida** o `alertsCreated` de cada um
+(PASS/FAIL). Não altera backend nem banco além de ingerir eventos pela API pública.
+
+**Pré-requisitos:** ambiente no ar (`docker compose up --build`) e as ferramentas
+`bash`, `curl`, `jq` e GNU `date` (Linux). A **API key** é lida da variável de
+ambiente `SOCLITE_INGESTION_API_KEY` (a mesma do backend) — e **nunca** é impressa,
+gravada em arquivo ou colocada na URL.
+
+```bash
+# Da raiz do repositório, com o ambiente no ar:
+SOCLITE_INGESTION_API_KEY=sua-chave ./scripts/simulate-demo-events.sh
+
+# Opcional: outra URL, ativo fixo para a Regra 4, ou chave via arquivo.
+SOCLITE_INGESTION_API_KEY=sua-chave ./scripts/simulate-demo-events.sh http://localhost:8080 --asset-id <uuid>
+./scripts/simulate-demo-events.sh --api-key-file ./.apikey
+```
+
+**Saída:** por cenário (A–G), o `eventType`, o `alertsCreated` esperado/obtido e um
+**PASS/FAIL**; ao final, o resumo do dashboard, a contagem PASS/FAIL/SKIP e os links
+do frontend. Código de saída `0` se tudo passar, `1` se algum cenário falhar.
+
+Cada execução usa um `RUN_ID` único (sufixo em `username` e no `service` do
+`rawData`), gerando `dedupKey`s distintos por rodada — assim o script pode ser
+rodado várias vezes durante a demo **sem** falso `FAIL` por supressão de duplicados
+(ADR-007). Detalhes em [`scripts/README.md`](scripts/README.md).
+
+**Onde ver os resultados:** <http://localhost:5173/dashboard> e
+<http://localhost:5173/alerts> (ou via `GET /api/alerts` e
+`GET /api/dashboard/summary`).
 
 ## Estado atual
 
@@ -459,7 +493,17 @@ migrations, seed ou docker-compose.
   `src/assets/main.css`, barra superior de navegação, botões/painéis/badges/tabelas
   padronizados, severidade e status codificados por cor). Apenas CSS/layout — sem
   alterações de comportamento, regras, backend, APIs, migrations ou banco.
+- **Tarefa 10A — concluída**: regras de detecção 2–7 implementadas em
+  `backend/SocLite.Api/Detection/` (uma classe por `eventType`), registradas no DI.
+  Regra 2 usa fuso configurável (`SOCLITE_BUSINESS_TIMEZONE`, ADR-006); Regra 4 só
+  dispara em ativo High/Critical. Supressão por `dedupKey` centralizada no
+  `RuleEngine` (ADR-007). Testes xUnit (44/44). Sem alterações de migrations, seed
+  ou modelo de dados.
+- **Tarefa 10B — concluída**: simulador de eventos de demonstração
+  (`scripts/simulate-demo-events.sh`) que reproduz e valida os cenários das 7 regras
+  (PASS/FAIL), com `RUN_ID` único por execução (idempotente) e sem expor a API key.
+  Apenas script + documentação — sem alterações de backend, frontend, migrations,
+  seed ou modelo de dados.
 
-Ainda **não** há ingestão visual de eventos nem simulador; as demais regras (2–7)
-e o simulador entram na Tarefa 10.
+A próxima etapa é a preparação do roteiro/apresentação da demo.
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

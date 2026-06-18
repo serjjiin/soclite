@@ -16,7 +16,9 @@ onMounted(() => {
     <p class="subtitle">Monitoramento básico de eventos de segurança</p>
 
     <nav class="nav">
-      <RouterLink class="nav-link" to="/assets">Gerenciar ativos →</RouterLink>
+      <RouterLink class="nav-link" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink class="nav-link" to="/alerts">Alertas</RouterLink>
+      <RouterLink class="nav-link" to="/assets">Ativos</RouterLink>
     </nav>
 
     <section class="status-card">
@@ -61,6 +63,8 @@ onMounted(() => {
 }
 .nav {
   margin-top: 1rem;
+  display: flex;
+  gap: 1.25rem;
 }
 .nav-link {
   color: #1a73e8;

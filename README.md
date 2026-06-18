@@ -347,6 +347,51 @@ ou seed.
 > Esta tarefa adiciona somente a interface de Assets. Ainda **não** existem ingestão
 > de eventos, motor de regras, alertas nem dashboard de negócio.
 
+## Dashboard e alertas (frontend)
+
+A Tarefa 9 adiciona as telas de **dashboard** e **alertas** (Vue 3 + TypeScript),
+consumindo as APIs da Tarefa 8. Apenas frontend — sem mudanças de backend,
+migrations, seed ou docker-compose.
+
+- **Como acessar:** com o ambiente no ar, abra http://localhost:5173 e use os links
+  **Dashboard** / **Alertas**, ou vá direto a:
+  - **Dashboard:** http://localhost:5173/dashboard
+  - **Alertas:** http://localhost:5173/alerts
+  - **Detalhe:** http://localhost:5173/alerts/&lt;id&gt; (via botão *Detalhe →*)
+
+- **Como simular um alerta** (dispara a Regra 1) — envie 6 `LoginFailed` para o
+  mesmo usuário com a API key (ver a seção *Motor de regras*); na 6ª, surge um alerta
+  `High`. Atalho:
+
+  ```bash
+  KEY=$SOCLITE_INGESTION_API_KEY; NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  for n in $(seq 1 6); do
+    curl -s -X POST http://localhost:8080/api/events \
+      -H "Content-Type: application/json" -H "X-Api-Key: $KEY" \
+      -d "{\"eventType\":\"LoginFailed\",\"username\":\"admin\",\"severity\":\"Medium\",
+           \"message\":\"Falha $n\",\"occurredAt\":\"$NOW\"}"; echo
+  done
+  ```
+
+- **Como testar manualmente:**
+  1. **Dashboard:** cartões com contadores (eventos, alertas, abertos, críticos…),
+     blocos por severidade e por status, e os últimos alertas. Botão *Atualizar*.
+  2. **Alertas:** lista com título, severidade, status, ativo, usuário, IP e data;
+     filtros por *status* e *severity*, *Limpar filtros* e *Atualizar*.
+  3. **Detalhe** (botão *Detalhe →*): dados completos + playbook recomendado com os
+     passos. No seletor de status, mude para **Em análise** e salve; mude para
+     **Resolvido** e confirme que aparece a *data de encerramento*; volte para
+     **Aberto** e confirme que a data some.
+
+- **Build do frontend** (typecheck + bundle), dentro do container:
+
+  ```bash
+  docker compose exec frontend npm run build
+  ```
+
+> Ainda **não** há ingestão visual de eventos nem simulador (as demais regras e o
+> simulador entram na Tarefa 10).
+
 ## Estado atual
 
 - **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
@@ -381,7 +426,12 @@ ou seed.
   (`GET /api/dashboard/summary`), com filtros (status/severity/limit), ciclo de
   status com `closedAt` e testes de serviço. Apenas backend — sem alterações de
   migrations, seed ou modelo de dados.
+- **Tarefa 9 — concluída**: frontend de dashboard e alertas (`/dashboard`,
+  `/alerts`, `/alerts/:id`) consumindo as APIs da Tarefa 8 — cartões de resumo,
+  lista com filtros (status/severity), detalhe com playbook recomendado e troca de
+  status (com `closedAt`). Apenas frontend — sem alterações de backend, migrations,
+  seed ou docker-compose.
 
-Ainda **não** há frontend de dashboard/alertas (entra na Tarefa 9) nem as demais
-regras (2–7) ou simulador.
+Ainda **não** há ingestão visual de eventos nem simulador; as demais regras (2–7)
+e o simulador entram na Tarefa 10.
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

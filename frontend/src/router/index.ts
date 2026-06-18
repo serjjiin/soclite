@@ -9,6 +9,21 @@ const router = createRouter({
       path: '/assets',
       name: 'assets',
       component: () => import('../views/AssetsView.vue')
+    },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/DashboardView.vue')
+    },
+    {
+      path: '/alerts',
+      name: 'alerts',
+      component: () => import('../views/AlertsView.vue')
+    },
+    {
+      path: '/alerts/:id',
+      name: 'alert-detail',
+      component: () => import('../views/AlertDetailView.vue')
     }
   ]
 })

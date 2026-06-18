@@ -36,6 +36,35 @@ internal static class TestDb
         return rule;
     }
 
+    /// <summary>Cria um alerta vinculado à Regra 1 informada.</summary>
+    public static Alert AddAlert(
+        AppDbContext db,
+        DetectionRule rule,
+        string username,
+        Severity severity = Severity.High,
+        AlertStatus status = AlertStatus.Open,
+        DateTime? createdAt = null)
+    {
+        var alert = new Alert
+        {
+            Id = Guid.NewGuid(),
+            RuleId = rule.Id,
+            RuleName = rule.Name,
+            Title = $"Múltiplas falhas de login para o usuário {username}",
+            Description = "Alerta de teste.",
+            Severity = severity,
+            Status = status,
+            DedupKey = $"rule:{rule.Id}:username:{username.ToLower()}",
+            Username = username,
+            SourceIp = "10.0.0.1",
+            RecommendedPlaybookId = rule.RecommendedPlaybookId,
+            CreatedAt = createdAt ?? DateTime.UtcNow
+        };
+        db.Alerts.Add(alert);
+        db.SaveChanges();
+        return alert;
+    }
+
     public static SecurityEvent AddLoginFailed(AppDbContext db, string? username, DateTime occurredAt)
     {
         var ev = new SecurityEvent

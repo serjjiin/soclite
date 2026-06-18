@@ -269,7 +269,50 @@ docker exec -it soclite-postgres psql -U soclite -d soclite -c '
 ```
 
 > Ainda **não há tela de alertas no frontend** (entra na Tarefa 9) nem as outras 6
-> regras (Tarefa 10). A API de alertas (`/api/alerts`) será adicionada na Tarefa 8.
+> regras (Tarefa 10).
+
+## Alertas, playbooks e dashboard (via curl)
+
+A Tarefa 8 expõe as APIs de **alertas**, **playbooks** e o **resumo de dashboard**.
+Não há frontend para isso ainda (entra na Tarefa 9); a leitura é aberta no MVP
+(sem autenticação de usuário — ADR-004).
+
+### Alertas
+
+```bash
+# Listar alertas (mais recentes primeiro). Filtros opcionais: status, severity, limit.
+curl http://localhost:8080/api/alerts
+curl "http://localhost:8080/api/alerts?status=Open&severity=High&limit=20"
+
+# Detalhar um alerta (inclui assetName, ruleName e o playbook recomendado).
+curl http://localhost:8080/api/alerts/<id>
+
+# Atualizar o status (Open, InAnalysis, Contained, Resolved, FalsePositive).
+curl -X PATCH http://localhost:8080/api/alerts/<id>/status \
+  -H "Content-Type: application/json" -d '{"status":"InAnalysis"}'
+```
+
+Ao mudar o status para `Resolved` ou `FalsePositive`, o `closedAt` é preenchido
+(UTC); ao voltar para `Open`/`InAnalysis`/`Contained`, o `closedAt` é limpo.
+Códigos de erro: `400` (status/filtro fora do conjunto válido), `404` (alerta
+inexistente).
+
+### Playbooks
+
+```bash
+curl http://localhost:8080/api/playbooks          # lista os 6 playbooks do seed
+curl http://localhost:8080/api/playbooks/<id>     # detalhe com os steps (404 se não existir)
+```
+
+### Resumo de dashboard
+
+```bash
+curl http://localhost:8080/api/dashboard/summary
+```
+
+Retorna contadores básicos: total de eventos/alertas, alertas por status e por
+severidade, eventos/alertas nas últimas 24h e os 5 alertas mais recentes
+(`latestAlerts`).
 
 ## Tela de Assets (frontend)
 
@@ -332,7 +375,13 @@ ou seed.
   `High` na 6ª falha, com supressão de duplicados por `dedupKey` (ADR-007).
   `alertsCreated` passa a refletir os alertas criados. Inclui testes unitários
   (xUnit + EF Core InMemory). Sem alterações de migrations, seed ou modelo de dados.
+- **Tarefa 8 — concluída**: APIs de alertas (`GET /api/alerts`,
+  `GET /api/alerts/{id}`, `PATCH /api/alerts/{id}/status`), playbooks
+  (`GET /api/playbooks`, `GET /api/playbooks/{id}`) e resumo de dashboard
+  (`GET /api/dashboard/summary`), com filtros (status/severity/limit), ciclo de
+  status com `closedAt` e testes de serviço. Apenas backend — sem alterações de
+  migrations, seed ou modelo de dados.
 
-Ainda **não** há API de alertas (`/api/alerts`), dashboard de negócio, tela de
-alertas no frontend nem as demais regras (2–7) ou simulador.
+Ainda **não** há frontend de dashboard/alertas (entra na Tarefa 9) nem as demais
+regras (2–7) ou simulador.
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

@@ -449,6 +449,15 @@ rodado várias vezes durante a demo **sem** falso `FAIL` por supressão de dupli
 <http://localhost:5173/alerts> (ou via `GET /api/alerts` e
 `GET /api/dashboard/summary`).
 
+## Demonstração (roteiro e checklist)
+
+Para apresentar o SOC Lite ao vivo, siga o guia completo em
+[`docs/DEMO_ROTEIRO.md`](docs/DEMO_ROTEIRO.md): checklist pré-demo, comandos
+reproduzíveis (subir ambiente, healthcheck, simulador), roteiro de 5–8 minutos
+(problema → solução → demo ao vivo → arquitetura → fechamento) e troubleshooting.
+Os cenários detalhados por regra estão em
+[`docs/DEMO_SCENARIOS.md`](docs/DEMO_SCENARIOS.md).
+
 ## Estado atual
 
 - **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
@@ -504,6 +513,11 @@ rodado várias vezes durante a demo **sem** falso `FAIL` por supressão de dupli
   (PASS/FAIL), com `RUN_ID` único por execução (idempotente) e sem expor a API key.
   Apenas script + documentação — sem alterações de backend, frontend, migrations,
   seed ou modelo de dados.
+- **Tarefa 10C — concluída**: roteiro/checklist da demo final em
+  `docs/DEMO_ROTEIRO.md` (objetivo, checklist, comandos reproduzíveis, roteiro de
+  5–8 min e troubleshooting) e correção documental do formato de `dedupKey` em
+  `docs/API_SPEC.md`. Apenas documentação — sem alterações de código, script,
+  migrations, seed ou modelo de dados. **Marco 5 concluído.**
 
-A próxima etapa é a preparação do roteiro/apresentação da demo.
+O MVP 0.1 está demonstrável de ponta a ponta (ver `docs/DEMO_ROTEIRO.md`).
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

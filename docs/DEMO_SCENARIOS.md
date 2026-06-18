@@ -1,8 +1,12 @@
 # Cenários de Demonstração — SOC Lite
 
 Roteiro reproduzível para demonstrar o SOC Lite ao vivo (pitch e validação do MVP).
-O cenário principal é o caminho feliz completo; os cenários futuros exercitam as
-demais regras.
+O cenário principal é o caminho feliz completo; os demais cenários exercitam as
+outras regras.
+
+> Para o **roteiro de apresentação de 5–8 minutos**, o **checklist pré-demo** e o
+> **troubleshooting**, veja [`DEMO_ROTEIRO.md`](DEMO_ROTEIRO.md). Este documento
+> detalha os cenários por regra.
 
 > Pré-requisitos da demo:
 > - `docker compose up` com todos os serviços saudáveis.

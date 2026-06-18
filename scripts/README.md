@@ -65,3 +65,8 @@ script é executado repetidamente — importante durante uma demo ao vivo.
 - Dashboard: <http://localhost:5173/dashboard>
 - Alertas: <http://localhost:5173/alerts>
 - Ou pela API: `GET /api/alerts` e `GET /api/dashboard/summary`.
+
+### Demonstração guiada
+
+Para o roteiro de apresentação completo (checklist, comandos, passo a passo de 5–8
+minutos e troubleshooting), veja [`../docs/DEMO_ROTEIRO.md`](../docs/DEMO_ROTEIRO.md).

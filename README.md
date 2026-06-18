@@ -179,6 +179,39 @@ Códigos de erro:
 - `404` — `GET`/`PUT`/`DELETE` em id inexistente.
 - `409` — `POST`/`PUT` com `name` já usado por outro ativo.
 
+## Tela de Assets (frontend)
+
+A Tarefa 5 adiciona **apenas o frontend** do CRUD de Assets (Vue 3 + TypeScript),
+consumindo a API `/api/assets` já existente. Não há mudanças de backend, migrations
+ou seed.
+
+- **Como acessar:** com o ambiente no ar (`docker compose up --build`), abra
+  http://localhost:5173 e clique em **"Gerenciar ativos →"**, ou vá direto a
+  http://localhost:5173/assets.
+
+- **Como testar manualmente:**
+  1. A lista deve exibir os **5 ativos do seed** (nome, tipo, IP, hostname,
+     criticidade, responsável e data de criação).
+  2. **Criar** um ativo pelo formulário (`name`, `type`, `criticality` obrigatórios;
+     `ipAddress`, `hostname`, `owner` opcionais) — surge mensagem de sucesso e a
+     lista recarrega.
+  3. **Editar** o ativo criado (botão *Editar* preenche o formulário) e salvar.
+  4. **Nome duplicado:** tente criar outro ativo com o mesmo nome → a tela mostra a
+     mensagem de conflito (HTTP 409) vinda da API.
+  5. **IP inválido** (ex.: `999.1.1.1`): a validação do cliente bloqueia; se passar,
+     o backend responde 400 e a mensagem é exibida.
+  6. **Remover** o ativo criado (há confirmação antes de excluir).
+  7. Confirme que os 5 ativos do seed continuam intactos.
+
+- **Build do frontend** (typecheck + bundle de produção), dentro do container:
+
+  ```bash
+  docker compose exec frontend npm run build
+  ```
+
+> Esta tarefa adiciona somente a interface de Assets. Ainda **não** existem ingestão
+> de eventos, motor de regras, alertas nem dashboard de negócio.
+
 ## Estado atual
 
 - **Tarefa 1 — concluída**: scaffold do backend (ASP.NET Core 8), frontend
@@ -193,6 +226,10 @@ Códigos de erro:
 - **Tarefa 4 — concluída**: CRUD de Assets (`GET/POST/PUT/DELETE /api/assets`)
   com validação (FluentValidation), enums fechados, unicidade de nome (409) e
   tratamento de erros (400/404).
+- **Tarefa 5 — concluída**: tela de Assets no frontend (`/assets`) com listagem,
+  criação, edição e remoção (com confirmação), validação básica no cliente e
+  tratamento das mensagens de erro da API (400/409). Apenas frontend — sem
+  alterações de backend, migrations ou seed.
 
 Ainda **não** há ingestão de eventos, motor de regras, alertas, dashboard de
 negócio nem simulador. O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

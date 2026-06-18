@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useHealthStore } from '../stores/health'
 
 const healthStore = useHealthStore()
@@ -13,6 +14,10 @@ onMounted(() => {
   <main class="container">
     <h1>SOC Lite</h1>
     <p class="subtitle">Monitoramento básico de eventos de segurança</p>
+
+    <nav class="nav">
+      <RouterLink class="nav-link" to="/assets">Gerenciar ativos →</RouterLink>
+    </nav>
 
     <section class="status-card">
       <h2>Status da API</h2>
@@ -53,6 +58,14 @@ onMounted(() => {
 .subtitle {
   color: #666;
   margin-top: -0.5rem;
+}
+.nav {
+  margin-top: 1rem;
+}
+.nav-link {
+  color: #1a73e8;
+  text-decoration: none;
+  font-weight: 600;
 }
 .status-card {
   border: 1px solid #ddd;

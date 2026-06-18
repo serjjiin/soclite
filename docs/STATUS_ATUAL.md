@@ -56,6 +56,10 @@ c0e0a86 feat: add domain model and EF Core initial migration
   status/severity/limit), `GET /api/alerts/{id}`, `PATCH /api/alerts/{id}/status`
   (ciclo de status com `closedAt`), `GET /api/playbooks`, `GET /api/playbooks/{id}`
   e `GET /api/dashboard/summary`. Testes de serviço (status/filtros/summary).
+- **Tarefa 9 — Dashboard e alertas (frontend)**: telas `/dashboard`, `/alerts` e
+  `/alerts/:id` (Vue 3) consumindo as APIs da Tarefa 8 — cartões de resumo, lista
+  com filtros, detalhe com playbook recomendado e troca de status. Store Pinia
+  `stores/alerts.ts`. Fecha o fluxo vertical completo da Regra 1.
 
 ## O que já funciona
 
@@ -69,12 +73,13 @@ c0e0a86 feat: add domain model and EF Core initial migration
   com supressão de duplicados; `alertsCreated` na resposta do `POST /api/events`.
 - APIs de alertas (listar/detalhar/atualizar status), playbooks e
   `GET /api/dashboard/summary`.
+- Frontend de dashboard e alertas (`/dashboard`, `/alerts`, `/alerts/:id`) com
+  troca de status e playbook recomendado — fluxo vertical da Regra 1 completo.
 
 ## O que ainda não existe
 
-- Frontend de negócio para dashboard e alertas (só há a home + tela de Assets).
 - Regras 2–7 (apenas a Regra 1 tem lógica implementada).
-- Script simulador em `scripts/`.
+- Ingestão visual de eventos e script simulador em `scripts/`.
 
 ## Como rodar o projeto
 
@@ -133,12 +138,12 @@ Erros esperados: `400` (payload inválido), `404` (id inexistente), `409` (nome 
 
 ## Próxima tarefa recomendada
 
-**Tarefa 9 — Dashboard, lista de alertas, detalhe e troca de status (frontend)**:
-telas Vue consumindo `GET /api/dashboard/summary`, `GET /api/alerts`,
-`GET /api/alerts/{id}`, `PATCH /api/alerts/{id}/status` e o playbook recomendado —
-fechando o fluxo vertical completo da Regra 1.
+**Tarefa 10 — Demais regras, simulador, README e preparação da demo**: implementar
+as Regras 2–7 (`docs/DETECTION_RULES.md`), criar o script simulador em `scripts/`
+(incluindo o disparo de 6 falhas de login) e validar os cenários de
+`docs/DEMO_SCENARIOS.md`.
 
-- **Branch sugerida para retomada:** `feat/task-9-alerts-ui` (criar a partir da
-  `main` atualizada).
+- **Branch sugerida para retomada:** `feat/task-10-rules-simulator` (criar a partir
+  da `main` atualizada).
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

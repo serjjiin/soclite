@@ -251,8 +251,8 @@ onMounted(() => {
               <tr v-for="asset in store.assets" :key="asset.id">
                 <td>{{ asset.name }}</td>
                 <td>{{ asset.type }}</td>
-                <td class="mono">{{ asset.ipAddress ?? '—' }}</td>
-                <td class="mono">{{ asset.hostname ?? '—' }}</td>
+                <td class="mono nowrap">{{ asset.ipAddress ?? '—' }}</td>
+                <td class="mono nowrap">{{ asset.hostname ?? '—' }}</td>
                 <td><span class="badge" :class="`badge--sev-${asset.criticality.toLowerCase()}`">{{ asset.criticality }}</span></td>
                 <td>{{ asset.owner ?? '—' }}</td>
                 <td class="mono nowrap">{{ formatDate(asset.createdAt) }}</td>

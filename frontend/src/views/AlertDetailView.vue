@@ -94,10 +94,10 @@ onMounted(() => {
             <div><dt>Regra</dt><dd>{{ store.selected.ruleName }}</dd></div>
             <div><dt>Ativo</dt><dd>{{ store.selected.assetName ?? '—' }}</dd></div>
             <div><dt>Usuário</dt><dd>{{ store.selected.username ?? '—' }}</dd></div>
-            <div><dt>IP de origem</dt><dd class="mono">{{ store.selected.sourceIp ?? '—' }}</dd></div>
-            <div><dt>Criado em</dt><dd class="mono">{{ formatDate(store.selected.createdAt) }}</dd></div>
-            <div><dt>Encerrado em</dt><dd class="mono">{{ formatDate(store.selected.closedAt) }}</dd></div>
-            <div class="wide"><dt>DedupKey</dt><dd class="mono">{{ store.selected.dedupKey }}</dd></div>
+            <div><dt>IP de origem</dt><dd class="mono nowrap">{{ store.selected.sourceIp ?? '—' }}</dd></div>
+            <div><dt>Criado em</dt><dd class="mono nowrap">{{ formatDate(store.selected.createdAt) }}</dd></div>
+            <div><dt>Encerrado em</dt><dd class="mono nowrap">{{ formatDate(store.selected.closedAt) }}</dd></div>
+            <div class="wide"><dt>DedupKey</dt><dd class="mono mono-break">{{ store.selected.dedupKey }}</dd></div>
           </dl>
         </div>
       </section>

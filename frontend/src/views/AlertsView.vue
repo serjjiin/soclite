@@ -80,7 +80,7 @@ onMounted(() => {
                 <td><span class="badge" :class="`badge--st-${a.status.toLowerCase()}`">{{ STATUS_LABELS[a.status] }}</span></td>
                 <td>{{ a.assetName ?? '—' }}</td>
                 <td>{{ a.username ?? '—' }}</td>
-                <td class="mono">{{ a.sourceIp ?? '—' }}</td>
+                <td class="mono nowrap">{{ a.sourceIp ?? '—' }}</td>
                 <td class="mono nowrap">{{ formatDate(a.createdAt) }}</td>
                 <td><RouterLink :to="`/alerts/${a.id}`">Detalhe →</RouterLink></td>
               </tr>

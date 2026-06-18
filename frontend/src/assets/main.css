@@ -325,7 +325,12 @@ h3 { font-size: 0.9rem; font-weight: 600; margin: 0; }
 }
 .kv dd { margin: 0; font-size: 0.9rem; }
 .kv .wide { grid-column: 1 / -1; }
-.mono { font-family: var(--mono); font-size: 0.82rem; word-break: break-all; }
+
+/* Valores técnicos: fonte monoespaçada, sem quebra no meio do token (IP, datas).
+   Use .mono-break para valores longos que PODEM quebrar (ex.: dedupKey). */
+.mono { font-family: var(--mono); font-size: 0.82rem; }
+.nowrap { white-space: nowrap; }
+.mono-break { overflow-wrap: anywhere; word-break: break-word; }
 
 /* ----- Forms --------------------------------------------------------------- */
 .field { display: flex; flex-direction: column; }

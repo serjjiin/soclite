@@ -186,8 +186,9 @@ A Tarefa 6 adiciona a ingestão e a listagem de eventos em `/api/events`. A
 valor de `SOCLITE_INGESTION_API_KEY` (definido no seu `.env`). A **leitura (`GET`)
 fica aberta** no MVP (autenticação de usuário está fora do escopo — ver ADR-004).
 
-> O motor de regras só entra na **Tarefa 7**; por isso o `POST` sempre responde
-> `"alertsCreated": 0` (nenhum alerta é gerado ainda).
+> A partir da **Tarefa 7**, o `POST` avalia o motor de regras e o campo
+> `alertsCreated` reflete quantos alertas foram gerados (ver seção
+> *Motor de regras* abaixo).
 
 ```bash
 # Listar eventos (mais recentes primeiro). limit opcional: padrão 50, máximo 200.
@@ -223,6 +224,52 @@ como `jsonb` (tratado como dado **não confiável**). Códigos de erro:
   malformado, `message` vazio, `occurredAt` ausente ou muito no futuro (tolerância
   de 5 min), ou `assetId` inexistente.
 - `404` — `GET /api/events/{id}` com id inexistente.
+
+## Motor de regras (via curl)
+
+A Tarefa 7 adiciona o **motor de regras inicial** (ADR-002/003): após persistir o
+evento, o `POST /api/events` avalia as regras habilitadas de forma síncrona e cria
+alertas. Por ora há **uma** regra com lógica implementada:
+
+> **Regra 1 — Múltiplas falhas de login**: mais de **5** eventos `LoginFailed` para
+> o **mesmo `username`** em **10 minutos** geram **um** alerta `High` (status
+> `Open`), com o playbook *Multiple failed logins*. O alerta dispara na **6ª**
+> falha. Eventos sem `username` não disparam a regra.
+
+A **supressão de duplicados** (ADR-007) usa uma `dedupKey`
+(`rule:{ruleId}:username:{username}`): enquanto existir um alerta **ativo**
+(`Open`/`InAnalysis`) com a mesma chave, novas falhas **não** criam alertas novos.
+
+### Simular o disparo
+
+```bash
+KEY=$SOCLITE_INGESTION_API_KEY
+AID=$(curl -s http://localhost:8080/api/assets | head -c 100) # pegue um id de /api/assets
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+# Envie 6 falhas para o mesmo usuário dentro de 10 min.
+for n in $(seq 1 6); do
+  curl -s -X POST http://localhost:8080/api/events \
+    -H "Content-Type: application/json" -H "X-Api-Key: $KEY" \
+    -d "{\"eventType\":\"LoginFailed\",\"username\":\"admin\",\"sourceIp\":\"192.168.10.99\",
+         \"severity\":\"Medium\",\"message\":\"Falha $n\",\"occurredAt\":\"$NOW\"}"
+  echo
+done
+# 1ª–5ª respondem "alertsCreated":0; a 6ª responde "alertsCreated":1.
+# Uma 7ª falha responde "alertsCreated":0 (suprimida).
+```
+
+### Verificar o alerta criado
+
+```bash
+# Um único alerta High/Open para o usuário, com playbook recomendado.
+docker exec -it soclite-postgres psql -U soclite -d soclite -c '
+  SELECT "Severity", "Status", "RuleName", "Title", "DedupKey"
+  FROM "Alerts" ORDER BY "CreatedAt" DESC;'
+```
+
+> Ainda **não há tela de alertas no frontend** (entra na Tarefa 9) nem as outras 6
+> regras (Tarefa 10). A API de alertas (`/api/alerts`) será adicionada na Tarefa 8.
 
 ## Tela de Assets (frontend)
 
@@ -278,9 +325,14 @@ ou seed.
 - **Tarefa 6 — concluída**: ingestão e listagem de eventos
   (`POST/GET /api/events`, `GET /api/events/{id}`) com `POST` protegido por
   `X-Api-Key` (ADR-004), validação (FluentValidation), `rawData` em `jsonb` e
-  ordenação por mais recentes com limite (padrão 50, máx. 200). Sem motor de
-  regras ainda — `alertsCreated` é sempre `0`. Sem alterações de migrations,
-  seed ou modelo de dados.
+  ordenação por mais recentes com limite (padrão 50, máx. 200).
+- **Tarefa 7 — concluída**: motor de regras inicial (`Detection/`: `IDetectionRule`,
+  `RuleEngine`, `MultipleFailedLoginsRule`) avaliado de forma síncrona no
+  `POST /api/events` (ADR-002/003). Regra 1 (múltiplas falhas de login) cria alerta
+  `High` na 6ª falha, com supressão de duplicados por `dedupKey` (ADR-007).
+  `alertsCreated` passa a refletir os alertas criados. Inclui testes unitários
+  (xUnit + EF Core InMemory). Sem alterações de migrations, seed ou modelo de dados.
 
-Ainda **não** há motor de regras, alertas, dashboard de negócio nem simulador.
+Ainda **não** há API de alertas (`/api/alerts`), dashboard de negócio, tela de
+alertas no frontend nem as demais regras (2–7) ou simulador.
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

@@ -1,6 +1,6 @@
 # Status Atual — SOC Lite (checkpoint)
 
-> **Data do checkpoint:** 2026-06-17
+> **Data do checkpoint:** 2026-06-18
 >
 > Documento de ponto de parada para retomada do projeto. Resume o que está pronto,
 > o que falta e como subir/testar o ambiente rapidamente.
@@ -43,6 +43,15 @@ c0e0a86 feat: add domain model and EF Core initial migration
   6 playbooks e 7 regras de detecção (regras guardam apenas metadados — ADR-002).
 - **Tarefa 4 — CRUD de Assets**: `GET/POST/PUT/DELETE /api/assets` com validação
   (FluentValidation), enums fechados, unicidade de nome (409) e erros 400/404.
+- **Tarefa 5 — Tela de Assets (frontend)**: rota `/assets` (Vue 3) com listar,
+  criar, editar e remover, validação básica no cliente e tratamento de 400/409.
+- **Tarefa 6 — Ingestão de eventos**: `POST/GET /api/events` e `GET /api/events/{id}`,
+  `POST` protegido por `X-Api-Key` (ADR-004), validação, `rawData` em `jsonb`,
+  ordenação por mais recentes com limite (50/200).
+- **Tarefa 7 — Motor de regras inicial**: `Detection/` (`IDetectionRule`,
+  `RuleEngine`, `MultipleFailedLoginsRule`) avaliado no `POST /api/events`
+  (ADR-002/003). Regra 1 cria alerta `High` na 6ª falha de login do mesmo usuário
+  em 10 min, com supressão por `dedupKey` (ADR-007). Testes xUnit + EF Core InMemory.
 
 ## O que já funciona
 
@@ -50,15 +59,17 @@ c0e0a86 feat: add domain model and EF Core initial migration
 - Healthcheck da API (`GET /api/health`).
 - Banco modelado e migrado automaticamente no startup.
 - Seed garante dados iniciais (idempotente — rodar várias vezes não duplica).
-- CRUD completo de ativos via API, com validação e tratamento de erros.
+- CRUD completo de ativos via API e pela tela `/assets`.
+- Ingestão e listagem de eventos (`/api/events`), com `POST` protegido por API key.
+- Motor de regras com a Regra 1 (múltiplas falhas de login) gerando alerta `High`
+  com supressão de duplicados; `alertsCreated` na resposta do `POST /api/events`.
 
 ## O que ainda não existe
 
-- Ingestão de eventos (`POST /api/events`) e listagem de eventos.
-- Motor de regras / detecção e geração de alertas.
-- API de alertas e playbooks; `GET /api/dashboard/summary`.
-- Frontend de negócio (telas de Assets, dashboard, alertas) — só há a home com
-  healthcheck.
+- API de alertas e playbooks (`/api/alerts`, `/api/playbooks`);
+  `GET /api/dashboard/summary`.
+- Frontend de negócio para dashboard e alertas (só há a home + tela de Assets).
+- Regras 2–7 (apenas a Regra 1 tem lógica implementada).
 - Script simulador em `scripts/`.
 
 ## Como rodar o projeto
@@ -118,10 +129,11 @@ Erros esperados: `400` (payload inválido), `404` (id inexistente), `409` (nome 
 
 ## Próxima tarefa recomendada
 
-**Tarefa 5 — Tela de Assets no frontend** (Vue 3 + TypeScript): listar, cadastrar,
-editar e remover ativos consumindo a API `/api/assets` já validada.
+**Tarefa 8 — API de alertas e playbooks**: `GET /api/alerts`, `GET /api/alerts/{id}`,
+`PATCH /api/alerts/{id}/status`, `GET /api/playbooks`, `GET /api/playbooks/{id}` e
+`GET /api/dashboard/summary`, expondo os alertas já gerados pelo motor de regras.
 
-- **Branch sugerida para retomada:** `feat/task-5-assets-ui` (criar a partir da
+- **Branch sugerida para retomada:** `feat/task-8-alerts-api` (criar a partir da
   `main` atualizada).
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

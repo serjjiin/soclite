@@ -5,6 +5,7 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using SocLite.Api.Data;
+using SocLite.Api.Detection;
 using SocLite.Api.Services;
 using SocLite.Api.Validators;
 
@@ -42,6 +43,11 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateAssetRequestValidator
 // Ingestão de eventos (Tarefa 6): serviço (os validadores são carregados pelo
 // AddValidatorsFromAssemblyContaining acima, que varre todo o assembly).
 builder.Services.AddScoped<IEventService, EventService>();
+
+// Motor de regras (Tarefa 7, ADR-002): engine + uma classe por regra.
+// Por ora apenas a Regra 1 (múltiplas falhas de login) tem lógica implementada.
+builder.Services.AddScoped<IRuleEngine, RuleEngine>();
+builder.Services.AddScoped<IDetectionRule, MultipleFailedLoginsRule>();
 
 var app = builder.Build();
 

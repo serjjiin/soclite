@@ -49,6 +49,12 @@ builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IRuleEngine, RuleEngine>();
 builder.Services.AddScoped<IDetectionRule, MultipleFailedLoginsRule>();
 
+// Alertas, playbooks e resumo de dashboard (Tarefa 8). Os validadores são
+// carregados pelo AddValidatorsFromAssemblyContaining acima (varre o assembly).
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IPlaybookService, PlaybookService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+
 var app = builder.Build();
 
 // Aplica migrations pendentes na inicialização (o Postgres já está saudável via

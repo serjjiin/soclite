@@ -52,6 +52,10 @@ c0e0a86 feat: add domain model and EF Core initial migration
   `RuleEngine`, `MultipleFailedLoginsRule`) avaliado no `POST /api/events`
   (ADR-002/003). Regra 1 cria alerta `High` na 6ª falha de login do mesmo usuário
   em 10 min, com supressão por `dedupKey` (ADR-007). Testes xUnit + EF Core InMemory.
+- **Tarefa 8 — API de alertas, playbooks e dashboard**: `GET /api/alerts` (filtros
+  status/severity/limit), `GET /api/alerts/{id}`, `PATCH /api/alerts/{id}/status`
+  (ciclo de status com `closedAt`), `GET /api/playbooks`, `GET /api/playbooks/{id}`
+  e `GET /api/dashboard/summary`. Testes de serviço (status/filtros/summary).
 
 ## O que já funciona
 
@@ -63,11 +67,11 @@ c0e0a86 feat: add domain model and EF Core initial migration
 - Ingestão e listagem de eventos (`/api/events`), com `POST` protegido por API key.
 - Motor de regras com a Regra 1 (múltiplas falhas de login) gerando alerta `High`
   com supressão de duplicados; `alertsCreated` na resposta do `POST /api/events`.
+- APIs de alertas (listar/detalhar/atualizar status), playbooks e
+  `GET /api/dashboard/summary`.
 
 ## O que ainda não existe
 
-- API de alertas e playbooks (`/api/alerts`, `/api/playbooks`);
-  `GET /api/dashboard/summary`.
 - Frontend de negócio para dashboard e alertas (só há a home + tela de Assets).
 - Regras 2–7 (apenas a Regra 1 tem lógica implementada).
 - Script simulador em `scripts/`.
@@ -129,11 +133,12 @@ Erros esperados: `400` (payload inválido), `404` (id inexistente), `409` (nome 
 
 ## Próxima tarefa recomendada
 
-**Tarefa 8 — API de alertas e playbooks**: `GET /api/alerts`, `GET /api/alerts/{id}`,
-`PATCH /api/alerts/{id}/status`, `GET /api/playbooks`, `GET /api/playbooks/{id}` e
-`GET /api/dashboard/summary`, expondo os alertas já gerados pelo motor de regras.
+**Tarefa 9 — Dashboard, lista de alertas, detalhe e troca de status (frontend)**:
+telas Vue consumindo `GET /api/dashboard/summary`, `GET /api/alerts`,
+`GET /api/alerts/{id}`, `PATCH /api/alerts/{id}/status` e o playbook recomendado —
+fechando o fluxo vertical completo da Regra 1.
 
-- **Branch sugerida para retomada:** `feat/task-8-alerts-api` (criar a partir da
+- **Branch sugerida para retomada:** `feat/task-9-alerts-ui` (criar a partir da
   `main` atualizada).
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

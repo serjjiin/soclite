@@ -75,6 +75,17 @@ c0e0a86 feat: add domain model and EF Core initial migration
   Supressão segue centralizada no `RuleEngine` (ADR-007). Testes xUnit cobrindo
   disparo, não-disparo, threshold, `Enabled=false`, supressão e timezone. **Sem**
   alteração de modelo/migration ou seed; simulador e frontend ficam para outra tarefa.
+  Mergeada na main via PR #9.
+- **Tarefa 10B — Simulador de eventos de demo**: script
+  `scripts/simulate-demo-events.sh` (Bash + curl + jq) que envia eventos para
+  `POST /api/events` com `X-Api-Key`, reproduzindo os 7 cenários de
+  `docs/DEMO_SCENARIOS.md` e validando `alertsCreated` por cenário (PASS/FAIL), com
+  resumo do dashboard e links do frontend ao final. Usa `RUN_ID` único por execução
+  (sufixo em `username` e em `rawData.service`) para evitar falso FAIL por supressão
+  de duplicados ao rodar repetidamente. A API key vem de `SOCLITE_INGESTION_API_KEY`
+  (ou `--api-key-file`) e **nunca** é impressa/gravada/colocada na URL. Documentado em
+  `scripts/README.md`. **Sem** alteração de backend, frontend, motor de regras,
+  migrations, seed ou modelo de dados.
 
 ## O que já funciona
 
@@ -90,10 +101,13 @@ c0e0a86 feat: add domain model and EF Core initial migration
   `GET /api/dashboard/summary`.
 - Frontend de dashboard e alertas (`/dashboard`, `/alerts`, `/alerts/:id`) com
   troca de status e playbook recomendado — fluxo vertical da Regra 1 completo.
+- Motor de regras completo (Regras 1–7) com supressão por `dedupKey`.
+- Simulador de demo (`scripts/simulate-demo-events.sh`) que dispara e valida os
+  cenários das 7 regras (PASS/FAIL), idempotente entre execuções.
 
 ## O que ainda não existe
 
-- Script simulador em `scripts/` e cenários automatizados de demo.
+- Roteiro/apresentação da demo (preparação do pitch).
 - Ingestão visual de eventos (tela de envio de eventos no frontend).
 
 ## Como rodar o projeto
@@ -151,13 +165,23 @@ curl -X DELETE http://localhost:8080/api/assets/<id>
 
 Erros esperados: `400` (payload inválido), `404` (id inexistente), `409` (nome duplicado).
 
+## Como rodar o simulador de demo
+
+Com o ambiente no ar e a API key configurada (a mesma do backend):
+
+```bash
+SOCLITE_INGESTION_API_KEY=sua-chave ./scripts/simulate-demo-events.sh
+```
+
+Dispara e valida os cenários das 7 regras (PASS/FAIL), imprime o resumo do dashboard
+e os links do frontend. Pode ser rodado várias vezes (idempotente). Detalhes em
+`scripts/README.md`.
+
 ## Próxima tarefa recomendada
 
-**Tarefa 10B — Simulador e cenários de demo**: com as Regras 1–7 implementadas,
-criar o script simulador em `scripts/` (incluindo o disparo de 6 falhas de login e
-um evento por regra) e validar os cenários de `docs/DEMO_SCENARIOS.md`.
-
-- **Branch sugerida para retomada:** `feat/task-10b-simulator` (criar a partir da
-  `main` atualizada, após o merge da `feat/task-10a-detection-rules`).
+**Preparação do roteiro/apresentação da demo**: com o catálogo de regras (1–7) e o
+simulador prontos, montar o roteiro de pitch usando `docs/DEMO_SCENARIOS.md` e o
+`scripts/simulate-demo-events.sh` (Marco 5 concluído). Nenhuma dependência técnica
+pendente para isso.
 
 O plano completo está em [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

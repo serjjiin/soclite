@@ -8,7 +8,25 @@ demais regras.
 > - `docker compose up` com todos os serviços saudáveis.
 > - Seed carregado: ativos de exemplo, os 6 playbooks e as 7 regras de detecção.
 > - API key de ingestão configurada por variável de ambiente (header `X-Api-Key`).
-> - Script simulador disponível em `scripts/`.
+> - Script simulador disponível em `scripts/` (ver abaixo).
+
+---
+
+## Demo automatizada (script)
+
+Todas as 7 regras já têm lógica implementada (Tarefas 7 e 10A). O caminho mais
+rápido para reproduzir a demonstração é o simulador:
+
+```bash
+SOCLITE_INGESTION_API_KEY=sua-chave ./scripts/simulate-demo-events.sh
+```
+
+O script (ver `scripts/README.md`) envia os eventos de cada cenário abaixo,
+imprime o `alertsCreated` esperado/obtido com **PASS/FAIL**, mostra o resumo do
+dashboard e os links do frontend (`/dashboard`, `/alerts`). Cada execução usa um
+identificador único, então pode ser rodado várias vezes sem falso `FAIL` por
+supressão de duplicados. Os passos manuais abaixo continuam válidos para uma
+demonstração guiada/explicativa.
 
 ---
 
@@ -92,10 +110,12 @@ completo — demonstrando detecção, deduplicação e resposta orientada.
 
 ---
 
-## Cenários Futuros (demais regras)
+## Cenários das demais regras (2–7)
 
-Cenários adicionais para enriquecer a demonstração conforme as regras forem
-implementadas.
+Cenários adicionais para enriquecer a demonstração — **todos já implementados** e
+cobertos pelo simulador. A Regra 2 (login fora de horário) exige `occurredAt` fora
+do expediente: o script usa o último sábado às 12:00 UTC (fim de semana dispara em
+qualquer fuso e respeita a validação de "não no futuro").
 
 ### A. Login administrativo fora de horário (Regra 2)
 

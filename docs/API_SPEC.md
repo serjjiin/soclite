@@ -1,17 +1,61 @@
-# API Spec — SOC Lite
+# Guia de API — SOC Lite
+
+Referência consolidada da API REST do SOC Lite. Base URL local:
+`http://localhost:8080`. Faz parte da documentação principal — ver o
+[Manual do SOC Lite](MANUAL_SOC_LITE.md).
+
+- Enums (`type`, `criticality`, `eventType`, `severity`, `status`) trafegam como
+  **string** e são validados contra conjuntos fechados (ADR-005).
+- Datas em **UTC** (ISO-8601).
+- A **leitura** (`GET`) é aberta no MVP; apenas a **ingestão** (`POST /api/events`)
+  exige API key (ver abaixo e [Segurança e limitações](SEGURANCA_E_LIMITACOES.md)).
+
+## Autenticação — `X-Api-Key`
+
+A ingestão de eventos é protegida por API key (ADR-004). Envie o header
+**`X-Api-Key`** com o valor de `SOCLITE_INGESTION_API_KEY` (definido no `.env`):
+
+```bash
+curl -X POST http://localhost:8080/api/events \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: $SOCLITE_INGESTION_API_KEY" \
+  -d '{ ... }'
+```
+
+- Sem o header ou com chave inválida → **401** (a chave esperada nunca é exposta).
+- As demais rotas (`GET`, `PATCH /api/alerts/{id}/status`) não exigem chave no MVP.
+
+## Health
+
+### GET /api/health
+Indicadores de saúde e configuração.
+
+```bash
+curl http://localhost:8080/api/health
+```
+
+```json
+{
+  "status": "ok",
+  "service": "SocLite.Api",
+  "timeUtc": "2026-06-19T12:00:00Z",
+  "businessTimezone": "America/Sao_Paulo",
+  "databaseConfigured": true,
+  "ingestionApiKeyConfigured": true
+}
+```
 
 ## Assets
 
-### GET /api/assets
-Lista ativos cadastrados.
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/assets` | Lista ativos. |
+| GET | `/api/assets/{id}` | Detalha um ativo. |
+| POST | `/api/assets` | Cria um ativo (**201**). |
+| PUT | `/api/assets/{id}` | Atualiza um ativo (**200**). |
+| DELETE | `/api/assets/{id}` | Remove um ativo (**204**). |
 
-### GET /api/assets/{id}
-Detalha um ativo.
-
-### POST /api/assets
-Cria um ativo.
-
-Payload:
+Payload de criação/atualização:
 
 ```json
 {
@@ -24,23 +68,32 @@ Payload:
 }
 ```
 
-### PUT /api/assets/{id}
-Atualiza um ativo.
+Exemplos:
 
-### DELETE /api/assets/{id}
-Remove um ativo.
+```bash
+# Listar (inclui os 5 ativos do seed).
+curl http://localhost:8080/api/assets
+
+# Criar (201 + corpo com id).
+curl -X POST http://localhost:8080/api/assets \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PC-TESTE-01","type":"Workstation","ipAddress":"192.168.10.50","hostname":"pc-teste-01","criticality":"Medium","owner":"Equipe de TI"}'
+```
+
+- `name` é único (case-insensitive). `type` ∈ {Server, Workstation, Application,
+  Database, Firewall, Router, Other}; `criticality` ∈ {Low, Medium, High, Critical}.
+- Erros: **400** (payload inválido), **404** (id inexistente), **409** (nome
+  duplicado).
 
 ## Events
 
-### GET /api/events
-Lista eventos recebidos.
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/events` | Lista eventos (mais recentes primeiro). `limit` opcional: padrão 50, máx. 200. |
+| GET | `/api/events/{id}` | Detalha um evento. |
+| POST | `/api/events` | Recebe um evento. **Requer `X-Api-Key`.** |
 
-### POST /api/events
-Recebe um evento de segurança.
-
-Payload:
-
-Requer header `X-Api-Key` (ver ADR-004).
+Payload de `POST`:
 
 ```json
 {
@@ -50,31 +103,51 @@ Requer header `X-Api-Key` (ver ADR-004).
   "sourceIp": "192.168.0.55",
   "severity": "Medium",
   "message": "Falha de login para usuário admin",
-  "rawData": {
-    "origin": "simulator",
-    "attempt": 1
-  },
-  "occurredAt": "2026-06-02T18:30:00Z"
+  "rawData": { "origin": "simulator", "attempt": 1 },
+  "occurredAt": "2026-06-19T12:00:00Z"
 }
+```
+
+Resposta:
+
+```json
+{ "eventId": "uuid-do-evento", "alertsCreated": 1 }
+```
+
+Exemplo:
+
+```bash
+curl -X POST http://localhost:8080/api/events \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: $SOCLITE_INGESTION_API_KEY" \
+  -d '{
+    "eventType": "LoginFailed",
+    "username": "admin",
+    "sourceIp": "192.168.10.99",
+    "severity": "Medium",
+    "message": "Falha de login para usuário admin",
+    "occurredAt": "2026-06-19T12:00:00Z"
+  }'
 ```
 
 Observações:
-- `assetId` é opcional (nem todo evento mapeia a um ativo conhecido).
-- `eventType` e `severity` são validados contra conjuntos fechados (enums).
-- `rawData` é armazenado como `jsonb` e tratado como dado não confiável.
 
-Resposta esperada:
-
-```json
-{
-  "eventId": "uuid-do-evento",
-  "alertsCreated": 1
-}
-```
+- `assetId`, `username`, `sourceIp` e `rawData` são opcionais; se informado,
+  `assetId` deve existir. `rawData` é armazenado como `jsonb` (dado **não
+  confiável**).
+- `eventType` ∈ {LoginFailed, LoginSuccess, AdminLogin, AdminUserCreated,
+  AccessDenied, ServiceStopped, MalwareDetected, LargeDataTransfer};
+  `severity` ∈ {Low, Medium, High, Critical}.
+- `alertsCreated` reflete os alertas gerados pelo motor de regras (0 ou 1) — ver
+  [Regras de detecção](DETECTION_RULES.md).
+- Erros: **401** (sem/`X-Api-Key` inválida), **400** (enum fora do conjunto,
+  `sourceIp` malformado, `message` vazio, `occurredAt` ausente ou >5 min no futuro,
+  `assetId` inexistente), **404** (`GET /api/events/{id}` inexistente).
 
 ## Alerts
 
-Campos principais do alerta (ver `DATA_MODEL.md`, ADR-005 e ADR-007):
+Campos do alerta (`AlertResponse` — usado em lista e detalhe; ver
+[Modelo de dados](DATA_MODEL.md), ADR-005 e ADR-007):
 
 ```json
 {
@@ -85,56 +158,104 @@ Campos principais do alerta (ver `DATA_MODEL.md`, ADR-005 e ADR-007):
   "description": "Mais de 5 falhas de login em 10 minutos.",
   "severity": "High",
   "status": "Open",
+  "dedupKey": "rule:<ruleId>:username:admin",
   "assetId": "uuid-do-ativo",
+  "assetName": "SRV-APP-01",
   "username": "admin",
   "sourceIp": "192.168.0.55",
-  "dedupKey": "rule:<ruleId>:username:admin",
   "recommendedPlaybookId": "uuid-do-playbook",
-  "createdAt": "2026-06-10T12:01:00Z",
+  "recommendedPlaybookKey": "multiple-failed-logins",
+  "recommendedPlaybookTitle": "Multiple failed logins",
+  "createdAt": "2026-06-19T12:01:00Z",
   "closedAt": null
 }
 ```
 
 `ruleId` é o vínculo de verdade (FK → DetectionRule); `ruleName` e `title` são
-snapshots denormalizados. `assetId`, `username` e `sourceIp` são denormalizados
-para exibição. `dedupKey` suporta a supressão de duplicados (ADR-007): é uma string
-com segmentos separados por `:`, composta por `rule:{ruleId}` mais a entidade
-relevante à regra. Os segmentos variam por regra — ex.: `:username:{username}`
-(Regra 1), `:user:`/`:ip:` (Regras 2 e 5), `:asset:{assetId}` (Regra 4) ou
-`:event:{eventId}` (Regras 3, 6 e 7). Ver `docs/DETECTION_RULES.md` para o conjunto
-completo.
+snapshots denormalizados. `dedupKey` suporta a supressão de duplicados (ADR-007):
+string com segmentos separados por `:`, composta por `rule:{ruleId}` mais a entidade
+relevante à regra — ex.: `:username:{username}` (Regra 1), `:user:`/`:ip:`
+(Regras 2 e 5), `:asset:{assetId}` (Regra 4) ou `:event:{eventId}` (Regras 3, 6, 7).
+Ver [Regras de detecção](DETECTION_RULES.md).
 
-### GET /api/alerts
-Lista alertas.
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/alerts` | Lista alertas. Filtros opcionais: `status`, `severity`, `limit`. |
+| GET | `/api/alerts/{id}` | Detalha um alerta. |
+| PATCH | `/api/alerts/{id}/status` | Atualiza o status. |
 
-### GET /api/alerts/{id}
-Detalha um alerta.
+```bash
+# Listar (mais recentes primeiro) e filtrar.
+curl http://localhost:8080/api/alerts
+curl "http://localhost:8080/api/alerts?status=Open&severity=High&limit=20"
 
-### PATCH /api/alerts/{id}/status
-Atualiza status do alerta. Valores aceitos: `Open`, `InAnalysis`, `Contained`,
-`Resolved`, `FalsePositive`.
+# Detalhar.
+curl http://localhost:8080/api/alerts/<id>
 
-Payload:
-
-```json
-{
-  "status": "InAnalysis"
-}
+# Atualizar status.
+curl -X PATCH http://localhost:8080/api/alerts/<id>/status \
+  -H "Content-Type: application/json" -d '{"status":"InAnalysis"}'
 ```
+
+- `status` ∈ {Open, InAnalysis, Contained, Resolved, FalsePositive}.
+- Mudar para `Resolved`/`FalsePositive` preenche `closedAt` (UTC); voltar para
+  `Open`/`InAnalysis`/`Contained` limpa o `closedAt`.
+- Erros: **400** (status/filtro inválido), **404** (alerta inexistente).
 
 ## Playbooks
 
-### GET /api/playbooks
-Lista playbooks.
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/playbooks` | Lista os playbooks (6 no seed). |
+| GET | `/api/playbooks/{id}` | Detalha um playbook (com os steps; **404** se não existir). |
 
-### GET /api/playbooks/{id}
-Detalha um playbook.
+```bash
+curl http://localhost:8080/api/playbooks
+curl http://localhost:8080/api/playbooks/<id>
+```
+
+## Dashboard
+
+### GET /api/dashboard/summary
+Indicadores básicos para o dashboard.
+
+```bash
+curl http://localhost:8080/api/dashboard/summary
+```
+
+Resposta (campos reais de `DashboardSummaryResponse`):
+
+```json
+{
+  "totalEvents": 156,
+  "totalAlerts": 18,
+  "openAlerts": 7,
+  "inAnalysisAlerts": 3,
+  "containedAlerts": 1,
+  "resolvedAlerts": 6,
+  "falsePositiveAlerts": 1,
+  "criticalAlerts": 2,
+  "highAlerts": 3,
+  "eventsLast24h": 56,
+  "alertsLast24h": 9,
+  "alertsBySeverity": { "Low": 2, "Medium": 4, "High": 3, "Critical": 2 },
+  "alertsByStatus": {
+    "Open": 7, "InAnalysis": 3, "Contained": 1,
+    "Resolved": 6, "FalsePositive": 1
+  },
+  "latestAlerts": [ /* até 5 AlertResponse (ver seção Alerts) */ ]
+}
+```
+
+As chaves de `alertsBySeverity` e `alertsByStatus` são os nomes dos enums.
+`latestAlerts` traz os 5 alertas mais recentes no formato `AlertResponse`.
 
 ## Detection Rules (referência)
 
 O MVP 0.1 **não expõe endpoint de gestão de regras** (criação/edição via API fica
-para o roadmap). As regras são carregadas no seed e a lógica vive no código
-(ADR-002). Campos principais da `DetectionRule` (ver `DATA_MODEL.md`):
+para o [Roadmap](ROADMAP.md)). As regras são carregadas no seed e a lógica vive no
+código (ADR-002). Campos principais da `DetectionRule` (ver
+[Modelo de dados](DATA_MODEL.md)):
 
 ```json
 {
@@ -147,28 +268,5 @@ para o roadmap). As regras são carregadas no seed e a lógica vive no código
   "timeWindowMinutes": 10,
   "enabled": true,
   "recommendedPlaybookId": "uuid-do-playbook"
-}
-```
-
-## Dashboard
-
-### GET /api/dashboard/summary
-Retorna indicadores básicos.
-
-Resposta:
-
-```json
-{
-  "totalEvents": 156,
-  "openAlerts": 7,
-  "criticalAlerts": 2,
-  "highAlerts": 3,
-  "eventsLast24h": 56,
-  "alertsBySeverity": {
-    "Low": 2,
-    "Medium": 4,
-    "High": 3,
-    "Critical": 2
-  }
 }
 ```

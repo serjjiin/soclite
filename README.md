@@ -4,6 +4,27 @@ SOC Lite é uma ferramenta web funcional para monitoramento básico de eventos d
 
 O objetivo do projeto é criar um mini-SIEM simplificado, próprio, sem depender de ferramentas como Wazuh, TheHive, Grafana ou Splunk. A ferramenta deve receber eventos por API, aplicar regras de detecção simples, gerar alertas, exibir um dashboard e orientar a resposta por playbooks.
 
+## 📚 Documentação
+
+O ponto de entrada da documentação é o **[Manual do SOC Lite](docs/MANUAL_SOC_LITE.md)**.
+Guias principais:
+
+| Guia | Conteúdo |
+|------|----------|
+| [Manual do SOC Lite](docs/MANUAL_SOC_LITE.md) | Visão geral, escopo, limitações, fluxo e índice geral. |
+| [Instalação e execução](docs/INSTALACAO.md) | Pré-requisitos, `.env`, Docker, portas, healthcheck. |
+| [Guia do usuário](docs/GUIA_USUARIO.md) | Uso das telas (Home, Ativos, Dashboard, Alertas, detalhe). |
+| [Guia operacional de SOC](docs/GUIA_OPERACAO_SOC.md) | Fluxo evento→regra→alerta, triagem, status, boas práticas. |
+| [Guia de API](docs/API_SPEC.md) | Endpoints, `X-Api-Key`, payloads e exemplos de `curl`. |
+| [Regras de detecção](docs/DETECTION_RULES.md) | As 7 regras: condição, `dedupKey`, quando dispara e exemplos. |
+| [Segurança e limitações](docs/SEGURANCA_E_LIMITACOES.md) | API key, limitações do MVP e caminho para produção. |
+| [Roteiro de demo](docs/DEMO_ROTEIRO.md) | Checklist, comandos e apresentação de 5–8 min. |
+| [Roadmap](docs/ROADMAP.md) | Próximos passos pós-MVP. |
+
+> As seções abaixo detalham, em formato cronológico por tarefa, como cada parte foi
+> construída e testada. Para uso e operação do produto, comece pelo
+> [Manual do SOC Lite](docs/MANUAL_SOC_LITE.md).
+
 ## Objetivos do MVP
 
 - Cadastrar ativos monitorados.

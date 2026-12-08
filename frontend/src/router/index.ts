@@ -24,6 +24,11 @@ const router = createRouter({
       path: '/alerts/:id',
       name: 'alert-detail',
       component: () => import('../views/AlertDetailView.vue')
+    },
+    {
+      path: '/rules',
+      name: 'rules',
+      component: () => import('../views/RulesView.vue')
     }
   ]
 })

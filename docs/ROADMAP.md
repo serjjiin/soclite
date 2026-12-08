@@ -19,16 +19,20 @@ priorizados conforme a demanda. Faz parte da documentação principal — ver o
 
 Estado detalhado em [Status atual](STATUS_ATUAL.md).
 
+## Pós-MVP 0.1 — entregue
+
+- **Gestão de regras pela UI** ✅ (Tarefa 12): tela `/rules` e
+  `GET/PUT /api/rules` para ligar/desligar, ajustar severidade, limiares/janelas e
+  playbook sem deploy. Alteração aberta enquanto não há autenticação (ADR-008).
+
 ## Próximas evoluções (pós-MVP)
 
 Priorizadas para aproximar o SOC Lite de um produto operável:
 
 - **Ingestão visual de eventos**: tela no frontend para enviar eventos (hoje só por
   API/simulador).
-- **Gestão de regras pela UI**: habilitar/desabilitar e ajustar limiares/janelas das
-  regras sem editar o seed/banco nem fazer deploy.
-- **Autenticação de usuário**: login no frontend e nas APIs de leitura (hoje
-  abertas; só a ingestão exige API key).
+- **Autenticação de usuário**: login no frontend, nas APIs de leitura e na
+  alteração de regras (hoje abertas; só a ingestão exige API key).
 - **RBAC**: papéis e permissões (analista, gestor, admin) com escopos de ação.
 - **Relatórios e exportação**: relatórios de incidentes, indicadores de tempo de
   resposta e exportação (CSV/PDF).

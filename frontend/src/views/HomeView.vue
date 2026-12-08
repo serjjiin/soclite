@@ -23,6 +23,12 @@ const entries = [
     title: 'Ativos',
     desc: 'Inventário dos ativos monitorados e sua criticidade.',
     mark: '▦'
+  },
+  {
+    to: '/rules',
+    title: 'Regras',
+    desc: 'Ajuste das regras de detecção: ligar, desligar, severidade e limiares.',
+    mark: '⚙'
   }
 ]
 

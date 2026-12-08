@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch SOC Lite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* ---------- Motor da apresentação (não precisa mexer) ---------- */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #050807; overflow: hidden; }
+  body { font-family: 'IBM Plex Sans', Arial, sans-serif; }
+  .stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+           opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .slide ul, .slide ol { padding-left: 1.1em; }
+  .slide li + li { margin-top: .3em; }
+  .slide hr { border: none; }
+  .slide table { border-collapse: collapse; width: 100%; }
+  .slide th, .slide td { text-align: left; padding: .35em .6em; border-bottom: 1px solid #2A4136; }
+  .slide th { font-weight: 600; }
+  .icon { display: block; flex: none; }
+  .dot { display: inline-block; flex: none; border-radius: 50%; }
+  aside { display: none; }
+
+  /* Print pendente: aparece quando a imagem ainda não existe em prints/ */
+  .shot { position: relative; background: #0A100D; border: 1px solid #2A4136; border-radius: 16px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .shot .pending { display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+                   flex-direction: column; gap: 12px; border: 3px dashed #2A4136; border-radius: 16px;
+                   font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: #7D9189; text-align: center; padding: 32px; }
+  .shot.missing img { display: none; }
+  .shot.missing .pending { display: flex; }
+
+  /* Painel de notas (tecla N) */
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40vh; overflow: auto; display: none;
+           background: rgba(8,12,10,.96); color: #E6EFEA; border-top: 2px solid #3DDC84;
+           font: 18px/1.5 'IBM Plex Sans', Arial, sans-serif; padding: 16px 24px; white-space: pre-wrap; z-index: 10; }
+  #notes.on { display: block; }
+  #hint { position: fixed; right: 12px; bottom: 10px; color: #4d5d56; font: 12px 'JetBrains Mono', monospace; z-index: 9; }
+
+  /* Exportar PDF: Ctrl+P → "Salvar como PDF", marcar "Gráficos de fundo" */
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { overflow: visible; background: none; height: auto; }
+    .stage { position: static; transform: none !important; width: auto; height: auto; }
+    .slide { position: relative; opacity: 1; page-break-after: always; break-after: page; }
+    #notes, #hint { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- ===================== 1 · CAPA ===================== -->
+<section class="slide" id="cover" style="background:radial-gradient(circle at 82% 30%, #153325, #0D1411 55%);color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:grid;grid-template-columns:1fr 560px;gap:96px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">// mini-SIEM para pequenas e médias empresas</p>
+<h1 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:160px;font-weight:700;line-height:1;letter-spacing:-4px;color:#E6EFEA">SOC Lite</h1>
+<p style="font-size:44px;line-height:1.25;color:#E6EFEA">O essencial de um SOC, para quem não tem um.</p>
+<div style="display:flex;flex-direction:column;gap:8px;border-left:4px solid #3DDC84;padding:4px 0 4px 24px">
+<p style="font-size:32px;font-weight:600;color:#E6EFEA">Sérgio Lima Grippa</p>
+<p style="font-size:24px;color:#A8BCB2">Pós-graduação em Segurança da Informação · Pitch do Módulo 3</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px;background:#16231E;border:1px solid #2A4136;border-radius:24px;padding:40px;box-shadow:0 24px 64px rgba(0,0,0,0.45)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+<span class="dot" style="width:16px;height:16px;background:#FF8A4C"></span>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#FF8A4C;letter-spacing:1px">CRITICAL</p>
+</div>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#A8BCB2">03:12</p>
+</div>
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:700;line-height:1.25;color:#E6EFEA">Criação de usuário privilegiado</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#A8BCB2">ativo: srv-db-01</p>
+<hr style="border-top:1px solid #2A4136">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:1px">PLAYBOOK</p>
+<ol style="font-size:24px;line-height:1.6;color:#C9D8D1">
+<li>Isolar o ativo</li>
+<li>Verificar evidências</li>
+<li>Trocar credenciais</li>
+</ol>
+</div>
+<aside>[0:00–0:25] Uma clínica descobre, três semanas depois, que um funcionário criou uma conta de administrador às três da manhã. (pausa) Ninguém viu isso a tempo, porque não havia nenhum alerta.
+
+Foi esse tipo de cenário que me fez construir o SOC Lite: um mini-SIEM próprio que dá a pequenas e médias empresas o essencial de um Centro de Operações de Segurança, sem depender de ferramentas caras nem de uma equipe dedicada.</aside>
+</section>
+
+<!-- ===================== 2 · O PROBLEMA ===================== -->
+<section class="slide" id="problema" style="background:#111A16;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">01 · O problema</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#E6EFEA">Não falta dado.<br>Falta alguém olhando para ele.</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:20px;background:#18261F;border:1px solid #2A4136;border-radius:20px;padding:40px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Banco de dados"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Eventos dispersos</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Falha de login, acesso negado, malware, transferência incomum. Todo dia, sem visão central.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px;background:#18261F;border:1px solid #2A4136;border-radius:20px;padding:40px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Lupa"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Sem priorização</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Ninguém separa o urgente do ruído, nem diz o que fazer a respeito.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px;background:#18261F;border:1px solid #2A4136;border-radius:20px;padding:40px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Alerta"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Vira crise</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">O incidente só aparece com o dano feito: vazamento, ransomware, prejuízo.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189">SOC Lite · Pitch do Módulo 3</p>
+<p class="pageno" style="position:absolute;right:128px;bottom:64px;width:200px;text-align:right;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189"></p>
+<aside>[0:25–1:10] Esse não é um caso isolado. Clínicas, escolas, escritórios, lojas: a maioria das pequenas e médias empresas produz eventos de segurança todos os dias. Falha de login, acesso negado, malware, transferência incomum de dados.
+
+(pausa) O problema não é falta de dado. É falta de alguém olhando para ele, de forma estruturada, separando o urgente do ruído e dizendo o que fazer.
+
+Sem isso, o incidente só aparece quando o dano já é grande: vazamento, ransomware, prejuízo financeiro e de reputação.</aside>
+</section>
+
+<!-- ===================== 3 · A SOLUÇÃO ===================== -->
+<section class="slide" id="solucao" style="background:#0D1411;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">02 · A solução</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#E6EFEA">Do evento ao playbook em 4 passos.</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-radius:20px;padding:36px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:44px;color:#3DDC84">01</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Ativos</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Cadastro dos ativos críticos e da criticidade de cada um.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-radius:20px;padding:36px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:44px;color:#3DDC84">02</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Eventos</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Ingestão por API protegida por chave.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-radius:20px;padding:36px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:44px;color:#3DDC84">03</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Detecção</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Motor de 7 regras avalia cada evento em tempo real.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:2px solid #3DDC84;border-radius:20px;padding:36px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:44px;color:#3DDC84">04</p>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Alerta</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Priorizado por severidade, sem duplicados, com playbook.</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;border-left:4px solid #3DDC84;padding:4px 0 4px 32px">
+<p style="font-size:32px;line-height:1.4;color:#E6EFEA">O que levaria horas de análise log por log, o SOC Lite sinaliza <span style="color:#3DDC84">no instante em que o evento chega.</span></p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189">SOC Lite · Pitch do Módulo 3</p>
+<p class="pageno" style="position:absolute;right:128px;bottom:64px;width:200px;text-align:right;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189"></p>
+<aside>[1:10–2:05] O SOC Lite fecha esse ciclo em quatro passos.
+
+Um: você cadastra os ativos críticos da empresa e a criticidade de cada um.
+Dois: os eventos chegam por uma API protegida por chave.
+Três: um motor de sete regras avalia cada evento em tempo real, cobrindo desde força bruta até malware e uso indevido de privilégio.
+Quatro: quando uma regra dispara, nasce um alerta já priorizado por severidade, sem duplicar ruído, e com um playbook de resposta anexado.
+
+(pausa) O que um analista levaria horas para perceber, olhando log por log, o SOC Lite sinaliza no instante em que o evento chega.</aside>
+</section>
+
+<!-- ===================== 4 · NA PRÁTICA (prints da aplicação) =====================
+     Os prints são lidos da pasta prints/ com estes nomes EXATOS:
+       prints/01-dashboard.png
+       prints/02-alerta-critico-playbook.png
+     Enquanto não existirem, aparece um quadro tracejado "Print pendente". -->
+<section class="slide" id="demo" style="background:#111A16;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">03 · Na prática</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#E6EFEA">Não é mockup: é o sistema rodando.</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<div class="shot" style="height:459px">
+<img src="prints/01-dashboard.png" alt="Dashboard do SOC Lite com alertas priorizados por severidade" onerror="this.parentElement.classList.add('missing')">
+<div class="pending"><span>Print pendente</span><span>prints/01-dashboard.png</span></div>
+</div>
+<p style="font-size:24px;line-height:1.4;color:#A8BCB2"><b style="color:#E6EFEA">Dashboard:</b> alertas abertos, priorizados por severidade.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<div class="shot" style="height:459px">
+<img src="prints/02-alerta-critico-playbook.png" alt="Detalhe de um alerta crítico com o playbook de resposta" onerror="this.parentElement.classList.add('missing')">
+<div class="pending"><span>Print pendente</span><span>prints/02-alerta-critico-playbook.png</span></div>
+</div>
+<p style="font-size:24px;line-height:1.4;color:#A8BCB2"><b style="color:#E6EFEA">Alerta crítico:</b> novo usuário privilegiado, com playbook anexado.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189">SOC Lite · Pitch do Módulo 3</p>
+<p class="pageno" style="position:absolute;right:128px;bottom:64px;width:200px;text-align:right;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189"></p>
+<aside>[2:05–2:20] E isso não é mockup. (aponte à esquerda) Este é o dashboard rodando, com os alertas priorizados por severidade. (aponte à direita) E este é um alerta crítico de criação de usuário privilegiado, com o playbook dizendo o passo a passo da resposta.</aside>
+</section>
+
+<!-- ===================== 5 · O DIFERENCIAL ===================== -->
+<section class="slide" id="diferencial" style="background:#0D1411;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">04 · O diferencial</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#E6EFEA">Feito do zero, para ser auditável.</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:64px">
+<div style="display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:row;gap:24px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Código"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Próprio</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Backend, banco, frontend e motor de regras: implementação própria.</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:row;gap:24px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Casa"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Self-hosted</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Roda na infraestrutura da empresa, sem orçamento de SIEM corporativo.</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:row;gap:24px">
+<svg class="icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Escudo verificado"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:44px;font-weight:700;line-height:1.15;color:#E6EFEA">Auditável</h3>
+<p style="font-size:32px;line-height:1.4;color:#A8BCB2">Simples o bastante para qualquer time entender e confiar.</p>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px;background:#18261F;border:1px solid #2A4136;border-radius:20px;padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px">STACK · MVP 0.1</p>
+<table style="font-size:32px;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif">
+<tr><th style="width:45%;color:#A8BCB2">Camada</th><th style="width:55%;color:#A8BCB2">Tecnologia</th></tr>
+<tr><td>Backend</td><td>ASP.NET Core 8</td></tr>
+<tr><td>Banco</td><td>PostgreSQL</td></tr>
+<tr><td>Frontend</td><td>Vue 3 + TypeScript</td></tr>
+<tr><td>Orquestração</td><td>Docker Compose</td></tr>
+</table>
+<p style="font-size:24px;line-height:1.4;color:#A8BCB2">Não usa Wazuh, TheHive, Splunk, Elastic nem Grafana.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189">SOC Lite · Pitch do Módulo 3</p>
+<p class="pageno" style="position:absolute;right:128px;bottom:64px;width:200px;text-align:right;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189"></p>
+<aside>[2:20–2:50] E tudo isso é implementação própria. Não é Wazuh, não é TheHive, não é Splunk com outra cara.
+
+Backend em ASP.NET, banco PostgreSQL, frontend em Vue e motor de regras: tudo pensado para ser simples e auditável, rodando self-hosted, para quem não tem orçamento de SIEM corporativo nem um CSIRT estruturado.</aside>
+</section>
+
+<!-- ===================== 6 · PRÓXIMOS PASSOS ===================== -->
+<section class="slide" id="roadmap" style="background:#111A16;color:#E6EFEA;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px;text-transform:uppercase">05 · Próximos passos</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#E6EFEA">O MVP 0.1 já roda de ponta a ponta.</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-top:6px solid #3DDC84;border-radius:20px;padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px">CURTO PRAZO</p>
+<ul style="font-size:32px;line-height:1.5;color:#C9D8D1">
+<li>Ajuste de regras pela interface</li>
+<li>Autenticação e controle de acesso (RBAC)</li>
+</ul>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-top:6px solid #2BA866;border-radius:20px;padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px">MÉDIO PRAZO</p>
+<ul style="font-size:32px;line-height:1.5;color:#C9D8D1">
+<li>Relatórios exportáveis</li>
+<li>Alertas por e-mail, Telegram e Slack</li>
+<li>Correlação com threat intel</li>
+</ul>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#16231E;border:1px solid #2A4136;border-top:6px solid #1E7448;border-radius:20px;padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#3DDC84;letter-spacing:2px">LONGO PRAZO</p>
+<ul style="font-size:32px;line-height:1.5;color:#C9D8D1">
+<li>Governança de dados pessoais: criticidade e indicadores de conformidade</li>
+</ul>
+</div>
+</div>
+<p style="font-size:24px;line-height:1.4;color:#A8BCB2"><b>Conexão com o Módulo 3:</b> CSIRT nos playbooks de resposta · privacidade e governança de dados no roadmap.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189">SOC Lite · Pitch do Módulo 3</p>
+<p class="pageno" style="position:absolute;right:128px;bottom:64px;width:200px;text-align:right;font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#7D9189"></p>
+<aside>[2:50–3:25] O MVP já roda de ponta a ponta. No curto prazo vêm o ajuste de regras pela interface e o controle de acesso. Depois, relatórios exportáveis e alertas por e-mail, Telegram e Slack.
+
+E, numa trilha mais longa, a governança de dados pessoais, porque resposta a incidente e proteção de dados deveriam andar juntas desde o início, e não só depois que o incidente acontece.</aside>
+</section>
+
+<!-- ===================== 7 · FECHAMENTO ===================== -->
+<section class="slide" id="fechamento" style="background:#3DDC84;color:#0D1411;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<div style="display:flex;flex-direction:column;gap:24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;color:#14402A;letter-spacing:2px;text-transform:uppercase">Lembra da clínica?</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px;color:#0D1411">Com o SOC Lite, o alerta teria aparecido na mesma madrugada, com um playbook dizendo o que fazer.</h2>
+</div>
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:end;gap:48px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<!-- "Obrigado!" fica à esquerda para deixar o canto inferior direito livre para a webcam -->
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;color:#0D1411;white-space:nowrap;margin-bottom:8px">Obrigado!</p>
+<p style="font-size:44px;font-weight:600;line-height:1.25;color:#0D1411">O essencial de um SOC, para quem não tem um.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:32px;color:#14402A">github.com/serjjiin/soclite</p>
+</div>
+</div>
+<aside>[3:25–4:00] Lembra da clínica que só descobriu o problema três semanas depois? (pausa) Com o SOC Lite, esse alerta teria aparecido no dashboard na mesma madrugada, com um playbook dizendo exatamente o que fazer.
+
+Foi isso que eu quis construir: o essencial de um SOC, para quem não tem um. Muito obrigado!</aside>
+</section>
+
+</div>
+
+<div id="notes"></div>
+<div id="hint">← → navegar · F tela cheia · N notas</div>
+
+<script>
+  // Motor simples: escala 1920x1080 para a janela, navegação por teclado/clique e notas.
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const notes = document.getElementById('notes');
+  const hint = document.getElementById('hint');
+  const gravando = new URLSearchParams(location.search).get('gravar') === '1';
+  if (gravando) hint.style.display = 'none';
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+  // Numeração automática "02 / 07" nos rodapés
+  slides.forEach((s, n) => s.querySelectorAll('.pageno').forEach(p => {
+    p.textContent = String(n + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  }));
+
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'scale(' + k + ')';
+    stage.style.left = (innerWidth - 1920 * k) / 2 + 'px';
+    stage.style.top = (innerHeight - 1080 * k) / 2 + 'px';
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    const a = slides[i].querySelector('aside');
+    notes.textContent = 'Slide ' + (i + 1) + ' de ' + slides.length + '\n\n' + (a ? a.textContent.trim() : '(sem notas)');
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (!gravando && (e.key === 'n' || e.key === 'N')) notes.classList.toggle('on');
+    else if (!gravando && (e.key === 'h' || e.key === 'H')) hint.style.display = hint.style.display === 'none' ? '' : 'none';
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    }
+  });
+  addEventListener('click', e => { if (!notes.contains(e.target)) show(e.clientX > innerWidth / 3 ? i + 1 : i - 1); });
+  addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', () => { hint.style.display = gravando || document.fullscreenElement ? 'none' : ''; });
+  fit(); show(i);
+</script>
+</body>
+</html>

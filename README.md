@@ -436,6 +436,43 @@ migrations, seed ou docker-compose.
 > Ainda **não** há ingestão visual de eventos no frontend (envio de eventos é feito
 > pela API / pelo simulador de demonstração).
 
+## Regras de detecção (API e tela)
+
+A Tarefa 12 permite ajustar as 7 regras **sem deploy** (pós-MVP 0.1). O motor relê
+os parâmetros a cada evento, então a mudança vale **a partir do próximo evento**.
+
+- **Tela:** http://localhost:5173/rules — lista as regras (severidade, parâmetros,
+  playbook, estado, última alteração); **Editar** abre o painel para mudar
+  severidade, playbook, ligar/desligar (com confirmação), limiar/janela (só nas
+  Regras 1 e 5) e descrição.
+- **API** (detalhes em [`docs/API_SPEC.md`](docs/API_SPEC.md#detection-rules)):
+
+  ```bash
+  # Listar
+  curl -s http://localhost:8080/api/rules
+
+  # Ajustar a Regra 1 (o PUT substitui todos os campos editáveis)
+  RULE_ID=<id da regra LoginFailed>
+  curl -s -X PUT http://localhost:8080/api/rules/$RULE_ID \
+    -H "Content-Type: application/json" \
+    -d '{"description":"Mais de 3 falhas de login em 10 minutos.","severity":"High",
+         "enabled":true,"threshold":3,"timeWindowMinutes":10,
+         "recommendedPlaybookId":null}'
+  ```
+
+- **Como testar manualmente:**
+  1. Em `/rules`, edite *Múltiplas falhas de login*: limiar **3**, salve e confira
+     *mais de 3 em 10 min* e a data em **Alterada em**.
+  2. Envie 4 `LoginFailed` para o mesmo usuário (laço da seção anterior com
+     `seq 1 4`): o alerta surge na **4ª** falha.
+  3. Tente limiar **0**: a tela mostra *Use um número inteiro entre 1 e 1000.* e não
+     salva (a API responde 400).
+  4. Desmarque **Regra ativa** de *Malware detectado*: aparece a confirmação e a
+     linha fica *Desligada*. Religue ao final e volte o limiar da Regra 1 para **5**.
+
+- `name` e `eventType` são somente leitura. Sem autenticação, a alteração é aberta a
+  quem alcança a API — limitação aceita no MVP (ADR-008).
+
 ## Simulador de eventos de demonstração
 
 A Tarefa 10B adiciona o script **`scripts/simulate-demo-events.sh`**, que envia
@@ -539,6 +576,15 @@ Os cenários detalhados por regra estão em
   5–8 min e troubleshooting) e correção documental do formato de `dedupKey` em
   `docs/API_SPEC.md`. Apenas documentação — sem alterações de código, script,
   migrations, seed ou modelo de dados. **Marco 5 concluído.**
+
+- **Tarefa 11 — concluída**: manual do SOC Lite (`docs/MANUAL_SOC_LITE.md`) e guias
+  de instalação, usuário, operação, segurança e roadmap. Apenas documentação.
+- **Tarefa 12A — concluída (pós-MVP)**: API de gestão de regras
+  (`GET /api/rules`, `GET/PUT /api/rules/{id}`) com validação, coluna `UpdatedAt`
+  (migration `AddDetectionRuleUpdatedAt`) e ADR-008. Testes xUnit (59/59).
+- **Tarefa 12B — concluída (pós-MVP)**: tela **Regras** (`/rules`) no frontend para
+  ligar/desligar, ajustar severidade, limiar/janela, playbook e descrição; link na
+  barra superior e na Home; barra de navegação rolável no celular.
 
 O MVP 0.1 está demonstrável de ponta a ponta (ver `docs/DEMO_ROTEIRO.md`).
 O plano completo está em `docs/IMPLEMENTATION_PLAN.md`.

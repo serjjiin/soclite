@@ -1,6 +1,6 @@
 # Status Atual — SOC Lite (checkpoint)
 
-> **Data do checkpoint:** 2026-06-18
+> **Data do checkpoint:** 2026-12-08
 >
 > Documento de ponto de parada para retomada do projeto. Resume o que está pronto,
 > o que falta e como subir/testar o ambiente rapidamente.
@@ -16,18 +16,18 @@ mini-SIEM está implementado, testado e demonstrável de ponta a ponta:
 - As 7 regras de detecção do MVP estão implementadas (Regras 1–7).
 - Simulador de demonstração reproduz e valida os 7 cenários (7/7 PASS).
 - Roteiro/checklist de apresentação em `docs/DEMO_ROTEIRO.md`.
-- Testes unitários do backend passando (44/44, xUnit + EF Core InMemory).
+- Testes unitários do backend passando (44/44 no encerramento do MVP; 59/59 após a
+  Tarefa 12A — xUnit + EF Core InMemory).
 
 Próximas evoluções são itens de **roadmap (pós-MVP)** — ver a seção *Roadmap (pós-MVP
 0.1)* ao final e `docs/ROADMAP.md`.
 
 ## Git
 
-- **Branch atual:** `main`
-- **Estado:** árvore limpa, sincronizada com `origin/main` (0 à frente / 0 atrás).
-- **Último commit/merge relevante:** `754e8ae` — *Merge pull request #11 from
-  serjjiin/feat/task-10c-demo-script* (traz `12cf4f4 docs: add final demo guide`).
-- **Repositório:** https://github.com/serjjiin/soclite (privado).
+- **Último merge na `main`:** `321880a` — *Merge pull request #13 from
+  serjjiin/feat/task-11-user-manual* (traz `7b86a25 docs: add SOC Lite user manual`).
+- **Repositório:** https://github.com/serjjiin/soclite (público — não versionar dados
+  pessoais nem segredos).
 
 ### PRs mergeados
 
@@ -44,10 +44,24 @@ Próximas evoluções são itens de **roadmap (pós-MVP)** — ver a seção *Ro
 | [#9](https://github.com/serjjiin/soclite/pull/9) | feat: add remaining detection rules | Tarefa 10A |
 | [#10](https://github.com/serjjiin/soclite/pull/10) | feat: add demo event simulator | Tarefa 10B |
 | [#11](https://github.com/serjjiin/soclite/pull/11) | docs: add final demo guide | Tarefa 10C |
+| [#12](https://github.com/serjjiin/soclite/pull/12) | docs: close MVP 0.1 and update status | Encerramento MVP 0.1 |
+| [#13](https://github.com/serjjiin/soclite/pull/13) | docs: add SOC Lite user manual | Tarefa 11 |
+
+### PRs em revisão
+
+| PR | Título | Tarefa |
+|----|--------|--------|
+| [#14](https://github.com/serjjiin/soclite/pull/14) | docs: add Module 3 pitch slides and script | Pitch (Módulo 3) |
+| [#15](https://github.com/serjjiin/soclite/pull/15) | feat: add detection rules management API | Tarefa 12A |
+| *(PR da 12B, empilhado sobre o #15)* | feat: add detection rules management UI | Tarefa 12B |
 
 ### Histórico recente
 
 ```
+321880a Merge pull request #13 from serjjiin/feat/task-11-user-manual
+7b86a25 docs: add SOC Lite user manual
+aa901bd Merge pull request #12 from serjjiin/chore/close-mvp-0-1
+5b5e5dc docs: close MVP 0.1 and update status
 754e8ae Merge pull request #11 from serjjiin/feat/task-10c-demo-script
 12cf4f4 docs: add final demo guide
 5883a83 Merge pull request #10 from serjjiin/feat/task-10b-simulator
@@ -123,6 +137,22 @@ d8afcc4 Merge pull request #7 from serjjiin/feat/task-9-alerts-dashboard-ui
   frontend, motor de regras, script simulador, migrations, seed ou modelo. Encerra o
   Marco 5.
 
+### Pós-MVP 0.1
+
+- **Tarefa 11 — Manual do SOC Lite**: `docs/MANUAL_SOC_LITE.md` e guias de
+  instalação, usuário, operação de SOC, segurança/limitações e roadmap. Mergeada via
+  PR #13.
+- **Tarefa 12A — API de gestão de regras**: `GET /api/rules`,
+  `GET/PUT /api/rules/{id}` com validação (FluentValidation + regras de negócio:
+  limiar/janela só nas regras de contagem, playbook existente), coluna `UpdatedAt`
+  (migration `AddDetectionRuleUpdatedAt`), `name`/`eventType` somente leitura e
+  ADR-008 (alteração aberta enquanto não há autenticação). 15 testes novos (59/59).
+  PR #15.
+- **Tarefa 12B — Tela de regras**: `/rules` no frontend (lista + painel de edição
+  com validação no cliente e confirmação ao desligar), link na barra superior e na
+  Home, barra de navegação rolável no celular. Documentação de uso atualizada.
+  Empilhada sobre a 12A.
+
 ## O que já funciona
 
 - Subir todo o ambiente com `docker compose up --build`.
@@ -141,6 +171,7 @@ d8afcc4 Merge pull request #7 from serjjiin/feat/task-9-alerts-dashboard-ui
 - Simulador de demo (`scripts/simulate-demo-events.sh`) que dispara e valida os
   cenários das 7 regras (PASS/FAIL), idempotente entre execuções.
 - Roteiro/checklist completo da demo em `docs/DEMO_ROTEIRO.md`.
+- Gestão das regras sem deploy: tela `/rules` e `GET/PUT /api/rules` (Tarefa 12).
 
 ## O que ainda não existe
 
@@ -220,7 +251,7 @@ evoluções abaixo já estão fora do escopo inicial (ver `docs/ROADMAP.md` e a 
 *Fora do escopo inicial* de `CLAUDE.md`) e podem ser priorizadas conforme a demanda:
 
 - Tela de **ingestão visual de eventos** no frontend.
-- **Gestão de regras pela UI** (habilitar/ajustar limiares sem deploy).
+- ~~**Gestão de regras pela UI**~~ — entregue na Tarefa 12.
 - Alinhar o exemplo de `GET /api/dashboard/summary` em `docs/API_SPEC.md` com todos
   os campos reais retornados (`totalAlerts`, `alertsByStatus`, `latestAlerts`, etc.).
 - Itens de roadmap mais amplos (autenticação de usuário, notificações, coleta real

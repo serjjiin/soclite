@@ -3,11 +3,20 @@
 As 7 regras do MVP. O motor é **híbrido** (ADR-002): a lógica vive em código (uma
 classe por `eventType`, em `backend/SocLite.Api/Detection/`) e os parâmetros
 (severidade, `threshold`, `timeWindowMinutes`, `enabled`, playbook) ficam na tabela
-`DetectionRule` (seed). Cada evento dispara **no máximo uma** regra; a supressão de
-duplicados é centralizada no `RuleEngine` (ADR-007). Ver
+`DetectionRule` (criados pelo seed). Cada evento dispara **no máximo uma** regra; a
+supressão de duplicados é centralizada no `RuleEngine` (ADR-007). Ver
 [Guia operacional de SOC](GUIA_OPERACAO_SOC.md) e [Modelo de dados](DATA_MODEL.md).
 
-## Resumo
+> **Ajuste sem deploy.** Severidade, `enabled`, playbook recomendado, descrição e —
+> nas Regras 1 e 5 — `threshold`/`timeWindowMinutes` podem ser alterados pela tela
+> **Regras** (`/rules`) ou por `PUT /api/rules/{id}` (ver [Guia de API](API_SPEC.md)).
+> O motor relê os parâmetros a cada evento, então a mudança vale **a partir do
+> próximo evento**. `name` e `eventType` são somente leitura. Os valores da tabela
+> abaixo são os **padrões do seed**; o seed não sobrescreve regras já existentes.
+> Atenção: sem autenticação, essa alteração fica aberta a quem alcança a API
+> (ADR-008, [Segurança e limitações](SEGURANCA_E_LIMITACOES.md)).
+
+## Resumo (valores padrão do seed)
 
 | # | Regra | `eventType` | Severidade | Condição | `dedupKey` | Playbook |
 |---|-------|-------------|-----------|----------|------------|----------|

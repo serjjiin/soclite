@@ -55,6 +55,8 @@ para quem não tem um:
 - **Alertas** com severidade e ciclo de status
   (`Open → InAnalysis → Contained → Resolved`/`FalsePositive`).
 - **Playbooks** de resposta recomendados por alerta.
+- **Gestão de regras** (pós-MVP 0.1): tela `/rules` e API para ligar/desligar,
+  ajustar severidade, limiares/janelas e playbook das regras, sem deploy.
 - **Dashboard** com contadores e distribuição por severidade/status.
 - **Frontend profissional** (console SOC/SIEM) em Vue 3 + TypeScript.
 - **Simulador de eventos** que reproduz e valida os 7 cenários (PASS/FAIL).
@@ -89,7 +91,8 @@ laboratório, conheça as limitações (detalhadas em
 [SEGURANCA_E_LIMITACOES.md](SEGURANCA_E_LIMITACOES.md)):
 
 - **Sem autenticação de usuário** no frontend e na leitura das APIs (`GET`) —
-  apenas a **ingestão** (`POST /api/events`) exige API key.
+  apenas a **ingestão** (`POST /api/events`) exige API key. A **alteração de regras**
+  (`PUT /api/rules/{id}`) também é aberta (ADR-008).
 - **Sem RBAC** (controle de acesso por papel).
 - **Sem agente/coleta real** de eventos: eventos chegam pela API ou pelo simulador.
 - Avaliação de regras **síncrona** no request de ingestão (adequada ao volume de um
@@ -136,7 +139,7 @@ Em texto:
 | Guia | Conteúdo |
 |------|----------|
 | [Instalação e execução](INSTALACAO.md) | Pré-requisitos, `.env`, Docker Compose, portas, healthcheck, parada. |
-| [Guia do usuário](GUIA_USUARIO.md) | Uso das telas: Home, Ativos, Dashboard, Alertas, Detalhe e playbook. |
+| [Guia do usuário](GUIA_USUARIO.md) | Uso das telas: Home, Ativos, Dashboard, Alertas, Detalhe, playbook e Regras. |
 | [Guia operacional de SOC](GUIA_OPERACAO_SOC.md) | Fluxo evento→regra→alerta, triagem, status, severidades, boas práticas. |
 | [Guia de API](API_SPEC.md) | Endpoints, `X-Api-Key`, payloads e exemplos de `curl`. |
 | [Regras de detecção](DETECTION_RULES.md) | As 7 regras: condição, severidade, `dedupKey`, quando dispara e exemplos. |

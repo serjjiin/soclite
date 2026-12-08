@@ -9,6 +9,8 @@ Referência consolidada da API REST do SOC Lite. Base URL local:
 - Datas em **UTC** (ISO-8601).
 - A **leitura** (`GET`) é aberta no MVP; apenas a **ingestão** (`POST /api/events`)
   exige API key (ver abaixo e [Segurança e limitações](SEGURANCA_E_LIMITACOES.md)).
+  A gestão de regras (`PUT /api/rules/{id}`) também é aberta até existir login
+  (ADR-008).
 
 ## Autenticação — `X-Api-Key`
 
@@ -23,7 +25,8 @@ curl -X POST http://localhost:8080/api/events \
 ```
 
 - Sem o header ou com chave inválida → **401** (a chave esperada nunca é exposta).
-- As demais rotas (`GET`, `PATCH /api/alerts/{id}/status`) não exigem chave no MVP.
+- As demais rotas (`GET`, `PATCH /api/alerts/{id}/status`, `PUT /api/rules/{id}`)
+  não exigem chave no MVP.
 
 ## Health
 
@@ -250,12 +253,22 @@ Resposta (campos reais de `DashboardSummaryResponse`):
 As chaves de `alertsBySeverity` e `alertsByStatus` são os nomes dos enums.
 `latestAlerts` traz os 5 alertas mais recentes no formato `AlertResponse`.
 
-## Detection Rules (referência)
+## Detection Rules
 
-O MVP 0.1 **não expõe endpoint de gestão de regras** (criação/edição via API fica
-para o [Roadmap](ROADMAP.md)). As regras são carregadas no seed e a lógica vive no
-código (ADR-002). Campos principais da `DetectionRule` (ver
-[Modelo de dados](DATA_MODEL.md)):
+Gestão das regras de detecção (Tarefa 12). A lógica de cada regra continua no código
+(ADR-002); a API edita só os parâmetros guardados no banco. A alteração vale a partir
+do **próximo evento**, sem reiniciar nada. Ver [Regras de detecção](DETECTION_RULES.md).
+
+> **Sem autenticação até existir login** (ADR-008): quem alcança a API pode desligar
+> ou afrouxar uma regra. Ver [Segurança e limitações](SEGURANCA_E_LIMITACOES.md).
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/rules` | Lista as regras (7 no seed). |
+| GET | `/api/rules/{id}` | Detalha uma regra (**404** se não existir). |
+| PUT | `/api/rules/{id}` | Atualiza os campos editáveis de uma regra. |
+
+Resposta (`DetectionRuleResponse`, usado em lista e detalhe):
 
 ```json
 {
@@ -267,6 +280,47 @@ código (ADR-002). Campos principais da `DetectionRule` (ver
   "threshold": 5,
   "timeWindowMinutes": 10,
   "enabled": true,
-  "recommendedPlaybookId": "uuid-do-playbook"
+  "usesThresholdAndWindow": true,
+  "recommendedPlaybookId": "uuid-do-playbook",
+  "recommendedPlaybookTitle": "Multiple failed logins",
+  "createdAt": "2026-06-18T13:59:00Z",
+  "updatedAt": null
 }
 ```
+
+- `usesThresholdAndWindow` diz se a regra usa `threshold` e `timeWindowMinutes`. Só as
+  Regras 1 (falhas de login) e 5 (acesso negado) usam; nas demais os dois vêm `null`.
+- `updatedAt` é a data da última alteração pela API (`null` enquanto a regra mantém
+  os valores do seed).
+- `name` e `eventType` são **somente leitura**.
+
+### PUT /api/rules/{id}
+
+Substitui todos os campos editáveis de uma vez:
+
+```bash
+curl -X PUT http://localhost:8080/api/rules/<id> \
+  -H "Content-Type: application/json" \
+  -d '{
+        "description": "Mais de 3 falhas de login do mesmo usuário em 10 minutos.",
+        "severity": "High",
+        "enabled": true,
+        "threshold": 3,
+        "timeWindowMinutes": 10,
+        "recommendedPlaybookId": "uuid-do-playbook"
+      }'
+```
+
+| Campo | Regra de validação |
+|-------|--------------------|
+| `description` | Obrigatória, até 500 caracteres. |
+| `severity` | Obrigatória, ∈ {Low, Medium, High, Critical}. |
+| `enabled` | Obrigatório (`true`/`false`). `false` faz o motor ignorar a regra. |
+| `threshold` | Entre 1 e 1000. Obrigatório se `usesThresholdAndWindow`; senão, `null`. |
+| `timeWindowMinutes` | Entre 1 e 1440. Obrigatório se `usesThresholdAndWindow`; senão, `null`. |
+| `recommendedPlaybookId` | Opcional. Precisa existir; `null` remove o playbook. |
+
+- Resposta **200** com a regra atualizada.
+- Erros: **400** (`ValidationProblem` com o campo rejeitado em `errors`), **404**
+  (regra inexistente).
+- A alteração não muda alertas já criados: vale só para os próximos eventos.

@@ -18,8 +18,11 @@ e o [Manual do SOC Lite](MANUAL_SOC_LITE.md).
 - Requisição sem a chave ou com chave inválida recebe **401**. A chave esperada
   **nunca** é exposta na resposta nem em logs.
 - A **leitura** das APIs (`GET /api/events`, `/api/alerts`, `/api/assets`,
-  `/api/playbooks`, `/api/dashboard/summary`) e as telas do frontend são **abertas**
-  no MVP (sem login).
+  `/api/playbooks`, `/api/rules`, `/api/dashboard/summary`) e as telas do frontend
+  são **abertas** no MVP (sem login).
+- A **gestão de regras** (`PUT /api/rules/{id}`) também é aberta até existir login
+  (ADR-008). Mitigações: só os parâmetros da regra são editáveis, a validação é
+  fechada e cada regra guarda a data da última alteração (`updatedAt`).
 
 ### Não vazar segredos
 
@@ -45,6 +48,10 @@ e o [Manual do SOC Lite](MANUAL_SOC_LITE.md).
 - **Sem autenticação de usuário**: o frontend e a leitura das APIs não exigem login.
 - **Sem RBAC**: não há papéis/permissões; quem acessa pode ler e mudar status de
   qualquer alerta.
+- **Regras alteráveis sem login** (ADR-008): quem alcança a API pode **desligar ou
+  afrouxar uma regra** e o SOC Lite para de detectar aquela ameaça, sem aviso no
+  dashboard. O `updatedAt` registra quando a regra mudou, mas não quem mudou nem o
+  valor anterior.
 - **Sem agente/coleta real**: eventos chegam apenas pela API ou pelo simulador. Não
   há coleta de syslog, agente Windows nem ingestão de logs do SO.
 - **Sem multi-tenant**: uma única organização/contexto por instância.
@@ -53,8 +60,9 @@ e o [Manual do SOC Lite](MANUAL_SOC_LITE.md).
 - **Sem threat intelligence/ML**: detecção é baseada apenas nas 7 regras explícitas.
 - **Sem notificações/integrações** (e-mail, Telegram, Slack, webhooks) nem
   relatórios em PDF.
-- **Regras fixas no seed**: criar/editar regras pela UI não existe (a lógica vive no
-  código — ADR-002); ajustar uma regra exige editar o seed/banco.
+- **Catálogo de regras fechado**: é possível ajustar as 7 regras (ligar/desligar,
+  severidade, limiar, janela, playbook), mas criar uma regra nova exige código
+  (a lógica vive no código — ADR-002).
 - **Dados de demonstração**: o seed e o simulador usam dados fictícios.
 
 Essas limitações são intencionais e estão alinhadas à seção *Fora do escopo inicial*

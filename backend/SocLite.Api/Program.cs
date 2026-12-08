@@ -65,6 +65,10 @@ builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IPlaybookService, PlaybookService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
+// Gestão de regras pela UI (Tarefa 12, ADR-008). O validador é carregado pelo
+// AddValidatorsFromAssemblyContaining acima.
+builder.Services.AddScoped<IRuleService, RuleService>();
+
 var app = builder.Build();
 
 // Aplica migrations pendentes na inicialização (o Postgres já está saudável via

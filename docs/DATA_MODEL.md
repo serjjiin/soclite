@@ -57,6 +57,11 @@ Metadados configuráveis; a lógica de avaliação fica no código (ADR-002).
 - enabled — bool (liga/desliga a regra sem recompilar)
 - recommendedPlaybookId — UUID (FK → Playbook, opcional)
 - createdAt — timestamp (UTC)
+- updatedAt — timestamp (UTC, opcional; última alteração pela gestão de regras —
+  ADR-008)
+
+`name` e `eventType` não são editáveis pela API: o seed casa a regra pelo nome e o
+`RuleEngine` casa a classe de avaliação pelo tipo de evento.
 
 ## Alert
 

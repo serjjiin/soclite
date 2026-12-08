@@ -23,6 +23,8 @@ public class MultipleFailedLoginsRule : IDetectionRule
 
     public EventType EventType => EventType.LoginFailed;
 
+    public bool UsesThresholdAndWindow => true;
+
     public async Task<Alert?> EvaluateAsync(SecurityEvent ev, DetectionRule config, CancellationToken ct = default)
     {
         // Sem username não há entidade para agrupar/deduplicar: não dispara.

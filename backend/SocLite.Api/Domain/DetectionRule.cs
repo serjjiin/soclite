@@ -26,4 +26,8 @@ public class DetectionRule
     public Playbook? RecommendedPlaybook { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    // Última alteração feita pela gestão de regras (Tarefa 12). Nulo enquanto a
+    // regra mantém os valores do seed.
+    public DateTime? UpdatedAt { get; set; }
 }

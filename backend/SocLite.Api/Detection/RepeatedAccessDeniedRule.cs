@@ -27,6 +27,8 @@ public class RepeatedAccessDeniedRule : IDetectionRule
 
     public EventType EventType => EventType.AccessDenied;
 
+    public bool UsesThresholdAndWindow => true;
+
     public async Task<Alert?> EvaluateAsync(SecurityEvent ev, DetectionRule config, CancellationToken ct = default)
     {
         var threshold = config.Threshold ?? DefaultThreshold;

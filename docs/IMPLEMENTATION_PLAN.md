@@ -17,6 +17,7 @@ instrução de teste manual).
 - ADR-005 — Modelagem de eventos/alertas (UUID, enums string, `jsonb`, `dedupKey`).
 - ADR-006 — Timezone de negócio configurável.
 - ADR-007 — Supressão de alertas duplicados.
+- ADR-008 — Gestão de regras pela API sem autenticação, até existir login (pós-MVP).
 
 ## Ordem das tarefas
 
